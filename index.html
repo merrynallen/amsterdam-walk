@@ -4,40 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Amsterdam building walk</title>
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#faf9f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d66,#a6a6b0);--line:light-dark(#e6e6ea,#2c2c31);--card:light-dark(#fff,#1c1c20);--red:#c8102e;--me:#1a73e8}
+:root{color-scheme:light dark;--bg:light-dark(#faf9f7,#17181a);--ink:light-dark(#2b2c2f,#ebe9e4);--mute:light-dark(#7a7b80,#9a9ba0);--line:light-dark(#e8e6e1,#2c2d30);--card:light-dark(#ffffff,#202124);--acc:light-dark(#2f3237,#e8e6e1);--me:#4a6f9c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.08}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;margin:0;line-height:1.15;font-weight:600;letter-spacing:-.01em}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--me);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #map{position:fixed;inset:0;background:light-dark(#e9e6df,#1b1b1e)}
 .leaflet-control-attribution{font-size:10px!important}
-.darktiles .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}
+.leaflet-tile-pane{filter:saturate(.25) contrast(.92) brightness(1.04)}
+.darktiles .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.2) brightness(.9) contrast(.85)}
 
 /* top bar */
 #top{position:fixed;z-index:500;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
-#brand{pointer-events:auto;background:var(--red);color:#fff;padding:8px 12px 9px;border-radius:12px;box-shadow:0 4px 16px #0003}
-#brand h1{font-size:18px;font-weight:800;letter-spacing:-.01em}
-#brand p{margin:0;font-size:12px;opacity:.9}
+#brand{pointer-events:auto;background:var(--card);color:var(--ink);padding:8px 12px 9px;border-radius:10px;box-shadow:0 1px 6px #0000001f}
+#brand h1{font-size:16px;font-weight:600}
+#brand p{margin:0;font-size:12px;color:var(--mute)}
 #brand .xxx{font-weight:800;letter-spacing:.08em;margin-right:6px}
 #top .sp{flex:1}
-.fab{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);box-shadow:0 3px 12px #0003;display:grid;place-items:center}
+.fab{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);box-shadow:0 1px 6px #0000001f;display:grid;place-items:center}
 .fab svg{width:22px;height:22px}
 .fab.on{background:var(--me);color:#fff}
 
 /* pins */
-.pin{display:block;width:22px;height:22px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 2px 6px #0006;transition:transform .2s}
-.pin.hot{transform:scale(1.45);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 35%,transparent),0 2px 6px #0006}
-.lbl{background:var(--card)!important;color:var(--ink)!important;border:0!important;box-shadow:0 1px 4px #0004!important;font:600 12px Inter,sans-serif!important;padding:2px 7px!important;border-radius:6px!important}
+.pin{display:block;width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.pin.hot{transform:scale(1.5);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent),0 1px 3px #0004}
+.lbl{background:var(--card)!important;color:var(--ink)!important;border:0!important;box-shadow:0 1px 3px #0000002a!important;font:500 11.5px Inter,sans-serif!important;padding:2px 7px!important;border-radius:6px!important}
 .lbl::before{display:none}
 .nolbl .lbl{display:none}
 
@@ -45,22 +46,22 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .me{position:relative;width:120px;height:120px}
 .me .cone{position:absolute;inset:0;transition:transform .15s linear}
 .me .cone.off{display:none}
-.me .dot{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--me);border:3px solid #fff;box-shadow:0 0 0 2px #1a73e855,0 2px 6px #0006}
+.me .dot{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--me);border:3px solid #fff;box-shadow:0 0 0 2px #4a6f9c55,0 2px 6px #0006}
 .me.sim .dot{background:#f39c12}
 
 /* bottom bar */
 #bar{position:fixed;z-index:600;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
-#ahead{pointer-events:auto;display:none;align-items:center;gap:12px;background:var(--card);border:0;border-radius:16px;padding:12px 14px;box-shadow:0 6px 22px #0004;text-align:left;width:100%;max-width:560px;margin:0 auto}
+#ahead{pointer-events:auto;display:none;align-items:center;gap:12px;background:var(--card);border:0;border-radius:12px;padding:12px 14px;box-shadow:0 1px 8px #00000026;text-align:left;width:100%;max-width:560px;margin:0 auto}
 #ahead.show{display:flex}
-#ahead .sw{width:12px;align-self:stretch;border-radius:6px;background:var(--c,#888)}
+#ahead .sw{width:4px;align-self:stretch;border-radius:2px;background:var(--c,#888)}
 #ahead small{display:block;color:var(--mute);font-size:12px}
-#ahead b{display:block;font:700 17px/1.2 Archivo,sans-serif}
+#ahead b{display:block;font:600 16px/1.25 Inter,sans-serif}
 #ahead .go{margin-left:auto;font-size:13px;font-weight:600;color:var(--me);white-space:nowrap}
 #controls{pointer-events:auto;display:flex;gap:8px;max-width:560px;width:100%;margin:0 auto}
-#start{flex:1;height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px #c8102e55;display:flex;align-items:center;justify-content:center;gap:8px}
-#start.live{background:var(--ink);color:var(--bg);box-shadow:0 6px 18px #0004}
+#start{flex:1;height:52px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font-weight:600;font-size:15.5px;box-shadow:0 1px 6px #00000026;display:flex;align-items:center;justify-content:center;gap:8px}
+#start.live{background:var(--card);color:var(--ink);box-shadow:0 1px 6px #0000001f}
 #start svg{width:20px;height:20px}
-.sq{width:52px;height:52px;border:0;border-radius:14px;background:var(--card);box-shadow:0 4px 14px #0003;display:grid;place-items:center}
+.sq{width:52px;height:52px;border:0;border-radius:12px;background:var(--card);box-shadow:0 1px 6px #0000001f;display:grid;place-items:center}
 .sq svg{width:22px;height:22px}
 #simrow{pointer-events:auto;display:none;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px 12px;box-shadow:0 4px 14px #0003;max-width:560px;width:100%;margin:0 auto;font-size:13px}
 #simrow.show{display:flex}
@@ -71,7 +72,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #toast.show{opacity:1}
 
 /* sheets */
-.sheet{position:fixed;z-index:800;left:0;right:0;bottom:0;max-height:92vh;height:92vh;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px #0005;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+.sheet{position:fixed;z-index:800;left:0;right:0;bottom:0;max-height:92vh;height:92vh;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -2px 16px #00000026;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;max-width:720px;margin:0 auto}
 .sheet.open{transform:none}
 .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
 .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:#0006;color:#fff;display:grid;place-items:center;z-index:2}
@@ -84,7 +85,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <div id="map" aria-label="Map of central Amsterdam"></div>
 
 <header id="top">
-  <div id="brand"><h1><span class="xxx">XXX</span>Amsterdam walk</h1><p id="count">Notable buildings of the centre</p></div>
+  <div id="brand"><h1>Amsterdam walk</h1><p id="count">Notable buildings of the centre</p></div>
   <span class="sp"></span>
   <button class="fab" id="btnList" aria-label="List of all buildings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
   <button class="fab" id="btnFollow" aria-label="Keep map centred on me" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -103,34 +104,38 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <div id="lb" hidden role="dialog" aria-label="Photo"><button class="x" id="lbx" aria-label="Close photo" style="top:calc(env(safe-area-inset-top) + 12px)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lbi" alt=""><b id="lbc"></b><p id="lbd"></p><a id="lba" target="_blank" rel="noopener">Photographer, licence and full size</a></div>
 
 <style>
-#info .hero{position:relative;color:#fff;background:var(--c);padding:22px 18px 18px;border-radius:20px 20px 0 0}
-#info .hero .cat{font-size:13px;font-weight:600;opacity:.92}
-#info .hero h2{font-size:clamp(28px,7vw,40px);font-weight:800;margin:6px 50px 6px 0;letter-spacing:-.015em}
-#info .hero .addr{font-size:14px;opacity:.92}
-#info .rel{display:flex;gap:10px;align-items:center;margin-top:12px;background:#0003;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600}
+#info .hero{position:relative;color:var(--ink);background:var(--bg);padding:20px 18px 8px;border-radius:16px 16px 0 0}
+#info .hero .cat{font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:7px}
+#info .hero .cat::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
+#info .hero h2{font-size:clamp(26px,6.5vw,34px);font-weight:600;margin:6px 50px 4px 0;letter-spacing:-.015em}
+#info .hero .addr{font-size:14px;color:var(--mute)}
+#info .rel{display:flex;gap:10px;align-items:center;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:500;color:var(--ink)}
 #info .rel svg{width:22px;height:22px;flex:none;transition:transform .2s}
 #info .body{padding:16px 18px;max-width:680px}
-#info .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+#info .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
 #info .facts div{background:var(--card);padding:10px 12px}
 #info .facts small{display:block;color:var(--mute);font-size:12px}
-#info .facts span{font-weight:600;font-size:15px}
-#info h3{font-size:19px;margin:20px 0 6px}
-#info p{margin:0 0 10px;font-size:16.5px}
-#info .look{border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--bg));padding:12px 14px;border-radius:0 10px 10px 0}
+#info .facts span{font-weight:500;font-size:15px}
+#info h3{font-size:13px;font-weight:600;text-transform:none;color:var(--mute);margin:24px 0 6px}
+#info p{margin:0 0 10px;font-size:16.5px;line-height:1.6}
+#info .clues{margin:0 0 10px;padding-left:20px;font-size:16.5px}
+#info .clues li{margin-bottom:6px}
+#info .clues li::marker{color:var(--mute)}
+#info .look{border-left:3px solid var(--c);background:var(--card);padding:12px 14px;border-radius:0 8px 8px 0}
 #info .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-#info .links a,#info .nav button{flex:1 1 150px;text-align:center;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+#info .links a,#info .nav button{flex:1 1 150px;text-align:center;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
 #info .nav{display:flex;gap:8px;margin-top:8px}
 #info .note{color:var(--mute);font-size:13px;margin-top:18px}
 
-#info .ph{margin:0;height:40vh;min-height:220px;max-height:420px;background:var(--c);position:relative;border-radius:20px 20px 0 0;overflow:hidden;cursor:zoom-in}
+#info .ph{margin:0;height:40vh;min-height:220px;max-height:420px;background:var(--line);position:relative;border-radius:16px 16px 0 0;overflow:hidden;cursor:zoom-in}
 #info .ph img{width:100%;height:100%;object-fit:cover;display:block}
 #info .ph figcaption{position:absolute;left:8px;bottom:6px;font-size:11px;color:#fff;background:#0008;padding:2px 7px;border-radius:5px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#info .phload{color:#fff;opacity:.85;display:grid;place-items:center;height:100%;font-size:14px}
+#info .phload{color:var(--mute);display:grid;place-items:center;height:100%;font-size:14px}
 #info .ph + .hero{border-radius:0}
 #info .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 6px;scrollbar-width:none}
 #info .gal figure{flex:0 0 78%;max-width:340px;margin:0;scroll-snap-align:start;cursor:zoom-in}
-#info .gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:var(--line)}
-#info .gal figcaption{font-size:14.5px;margin-top:6px;font-weight:600;line-height:1.3}
+#info .gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+#info .gal figcaption{font-size:14.5px;margin-top:6px;font-weight:500;line-height:1.3}
 #info .gal figcaption small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:2px}
 #info .gal .empty{color:var(--mute);font-size:14px;padding:4px 0}
 #lb{position:fixed;inset:0;z-index:1000;background:#000;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 60px) 14px calc(env(safe-area-inset-bottom) + 18px);color:#fff}
@@ -147,16 +152,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <style>
 #list .head{padding:14px 16px 8px}
-#list h2{font-size:26px;font-weight:800}
+#list h2{font-size:22px;font-weight:600}
 #list input{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:10px}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 4px;scrollbar-width:none}
-#chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center}
+#chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center}
 #chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 #chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #rows{list-style:none;margin:0;padding:4px 8px}
 #rows li button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:11px 8px;border-bottom:1px solid var(--line)}
-#rows i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
-#rows b{display:block;font-weight:600}
+#rows i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+#rows b{display:block;font-weight:500}
 #rows small{color:var(--mute);font-size:13px}
 #rows .d{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap;display:flex;gap:4px;align-items:center}
 #rows .d svg{width:16px;height:16px}
@@ -174,11 +179,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 {
 // ---------- data ----------
 const CATS={
-  trade:{l:'Power & trade',c:'#c8102e'},
-  faith:{l:'Faith',c:'#6a4ca8'},
-  art:{l:'Art & stage',c:'#0b7f6f'},
-  memory:{l:'History & memory',c:'#2b2b33'},
-  design:{l:'Architecture',c:'#d97a00'}
+  trade:{l:'Power & trade',c:'#9a5a4f'},
+  faith:{l:'Faith',c:'#76718f'},
+  art:{l:'Art & stage',c:'#6b8a78'},
+  memory:{l:'History & memory',c:'#5c5f66'},
+  design:{l:'Architecture',c:'#b08a57'}
 };
 // Coordinates are approximate (within roughly 10–30 m).
 const B=[
@@ -332,8 +337,84 @@ s:['Amsterdam has around 2,500 houseboats. Many began as cargo barges that becam
 lk:'Compare the old barges with the modern box-shaped "arks" along the same canal.'},
 {id:'descartes',j:1,n:'Descartes\' house',c:'memory',p:[52.3750,4.8848],a:'Westermarkt 6',y:'Lived here 1634',by:'—',st:'Canal house',then:'Home of philosopher René Descartes',now:'Private building with plaque',
 s:['The French philosopher René Descartes lived in the Dutch Republic for about twenty years, valuing its freedom of thought.','He stayed in this house in 1634, a few years before publishing his "Discourse on the Method".'],
-lk:'Look for the plaque on the façade, close to the Westerkerk.'}
+lk:'Look for the plaque on the façade, close to the Westerkerk.'},
+// ---- buildings whose fronts give away their first use ----
+{id:'ooievaar',n:'House with the Stork',c:'memory',p:[52.3626,4.8962],a:'Reguliersgracht 92 (corner Prinsengracht)',y:'c. 1675',by:'—',st:'Canal-corner house; shopfront c. 1880',then:'Said to be a midwife\'s practice',now:'Private building; national monument',
+s:['A stork stands in a niche on the corner. Tradition says it advertised a 17th-century midwife working here – the stork that brings babies.','There is another theory: the stork may point to De Ooievaar, a liqueur distillery founded in 1883 nearby on the Driehoeksstraat, and an 1894 photo shows the stork above a pub. The original wooden bird has been replaced by a concrete copy.'],
+lk:'Find the stork in its niche on the corner, and the sundial gable stone on the Prinsengracht side.'},
+{id:'oudemanhuispoort',n:'Oudemanhuispoort',c:'memory',p:[52.3691,4.8961],a:'Oudemanhuispoort (Oudezijds Achterburgwal)',y:'1754 (gates and passage)',by:'—',st:'18th-century gateway and passage',then:'Old men\'s and women\'s home (Oudemannen- en Vrouwengasthuis)',now:'University of Amsterdam; second-hand book stalls in the passage',
+s:['This covered passage led into the city\'s home for elderly men and women. The university moved in in the 19th century and still uses the buildings.','Book stalls line the passage today, one of Amsterdam\'s most atmospheric places to browse.'],
+lk:'Look up above the gate on the Oudezijds Achterburgwal: a pair of spectacles is carved into the stone – the symbol of old age.'},
+{id:'rasphuis',n:'Rasphuispoort',c:'memory',p:[52.3681,4.8907],a:'Heiligeweg 19',y:'Gate 1603',by:'Attributed to Hendrick de Keyser',st:'Dutch Renaissance gate',then:'Entrance to the Rasphuis, the men\'s house of correction (from 1596)',now:'Entrance to a shopping centre',
+s:['Inmates were made to rasp hard brazilwood into powder, which was sold to make red dye – hence "Rasphuis".','It was one of the first prisons in Europe built on the idea that hard work could reform criminals.'],
+lk:'The sculpture shows the maiden of Amsterdam above two chained prisoners, with wild animals pulling a cart – taming those everyone fears, as the Latin inscription says.'},
+{id:'spinhuis',n:'Spinhuis',c:'memory',p:[52.3713,4.8971],a:'Oudezijds Achterburgwal 46',y:'From 1597; gate 1607',by:'—',st:'Former convent buildings',then:'House of correction for women',now:'Offices',
+s:['Women convicted of begging, theft or prostitution were made to spin wool and sew. Visitors paid to come and watch them work.','It was set up in the former St Ursula convent, emptied after the city became Protestant.'],
+lk:'Above the gate, a verse by P.C. Hooft tells you not to be afraid: the punishment is meant to force you to do good, not to take revenge.'},
+{id:'stadsbank',n:'Stadsbank van Lening',c:'trade',p:[52.3707,4.8956],a:'Oudezijds Voorburgwal 300',y:'Pawn bank here since 1614',by:'—',st:'Old warehouse buildings',then:'Municipal pawnshop',now:'Still the municipal pawnshop',
+s:['Founded to protect the poor from loan sharks: people could pawn goods at a fair interest rate. It has done the same job for over 400 years.','The poet Joost van den Vondel worked here as a bookkeeper.'],
+lk:'Above the entrance, a verse by Vondel addresses the people coming in to pawn their belongings.'},
+{id:'agnietenkapel',n:'Agnietenkapel',c:'memory',p:[52.3698,4.8948],a:'Oudezijds Voorburgwal 231',y:'15th century',by:'—',st:'Gothic chapel',then:'Chapel of the St Agnes convent',now:'University of Amsterdam',
+s:['After the convent closed, the chapel became home to the Athenaeum Illustre in 1632 – the school that grew into the University of Amsterdam.','Its first professors, Vossius and Barlaeus, gave their opening lectures here.'],
+lk:'Notice the tall Gothic church windows behind the gate – a clue it was a chapel long before it was a lecture hall.'}
 ];
+
+
+// ---------- what it was built for, and the clues ----------
+const BF={
+'royal-palace':{u:'The town hall held the whole city government under one roof: the mayors\' and council chambers, the court, the treasury, cells for prisoners, and in the vaults the Bank of Amsterdam, which held the wealth of merchants from across Europe.',cl:['The Vierschaar, the tribunal room on the ground floor where death sentences were pronounced, is decorated with skulls and figures of Justice.','The front has no grand door – just seven modest arches, so a mob could not storm in easily.','The pediment shows the maiden of Amsterdam receiving tribute from the oceans – a picture of a trading city.']},
+'nieuwe-kerk':{u:'A second parish church for the medieval city as it outgrew the Oude Kerk. After 1578 it became Protestant and the nation\'s ceremonial church.',cl:['The tomb of Admiral De Ruyter in the choir shows how the church became a national hall of fame.']},
+'oude-kerk':{u:'The parish church of the sailors\' and merchants\' town. It also served as a covered public space where people met, did business and even walked their dogs.',cl:['Gravestones cover the floor: selling burial places was a major source of income.','Small side chapels were paid for by guilds and wealthy families.','The little "Iron Chapel" once stored the city\'s charters and privileges.']},
+beurs:{u:'A commodity and stock exchange, where traders bought and sold grain, goods and shares on the floor of the great hall.',cl:['A vast hall with a glass roof gave daylight for trading.','The clock tower kept trading hours – and warned traders to "bide your time".']},
+centraal:{u:'The main station replaced the old harbour front: trains brought goods and people straight to the ships on the IJ.',cl:['A royal waiting room was built for the monarch\'s visits.','The façade carries sculpture and coats of arms celebrating travel and the cities linked by rail.']},
+'anne-frank':{u:'Otto Frank\'s firm Opekta sold pectin for making jam, and its sister company dealt in spices. Goods were stored and packed in the warehouse downstairs; the offices were on the first floor.',cl:['The hoist beam at the top was for lifting goods into the attic storage.','The annex behind could only be reached through a door hidden behind a swinging bookcase.']},
+westerkerk:{u:'A Protestant church built for the rich new canal ring, where merchants settled from the 1610s.',cl:['The bright, open, whitewashed interior is designed for preaching, not for altars and statues.','The organ shutters were painted by Gerard de Lairesse.']},
+munttoren:{u:'Part of the Regulierspoort, a gate in the medieval city wall. In 1672–73 it served as a temporary mint.',cl:['The heavy base is the old gate; the little guardhouse beside it recalls its defensive role.']},
+rijksmuseum:{u:'Built to give the nation a home for its art and history – a deliberate statement about Dutch identity.',cl:['The façade is covered with tile pictures and names of Dutch artists.','Glass roofs over the inner courts were added for daylight.']},
+rembrandthuis:{u:'A home, a studio, a teaching workshop for pupils and an art dealership. Rembrandt also kept a large collection of curiosities here.',cl:['The big upstairs studio windows face north for steady light.','The "art cabinet" room is filled with shells, busts and armour, as in his inventory.']},
+esnoga:{u:'The main synagogue of Amsterdam\'s Portuguese-Jewish community, with a whole compound around it.',cl:['The low buildings around it housed schools, offices and the Ets Haim library, still one of the oldest Jewish libraries in use.','Very large windows let in as much daylight as possible, since services were lit only by candles.']},
+schreierstoren:{u:'A defensive tower in the medieval city wall, guarding the harbour.',cl:['Its round shape and thick walls are built for defence; it sits on what was the corner of the city wall.']},
+waag:{u:'First a city gate, then the public weigh house where goods were officially weighed and taxed. Guilds used the upper rooms.',cl:['The wide ground-floor arches let carts in for weighing.','Each tower has its own door with the name of a guild above it.','The octagonal domed tower held the surgeons\' anatomy theatre.']},
+'houten-huis':{u:'Home of a beguine – a Catholic woman who lived a religious life in a community without taking full vows.',cl:['The houses face inwards round a closed courtyard with a single gate – a world shut off from the city.','The chapel opposite is hidden behind an ordinary house front.']},
+carre:{u:'A permanent circus building for the Carré family.',cl:['The round auditorium was built around a circus ring.','Clowns and acrobats appear among the façade decorations.']},
+hart:{u:'A home for elderly women run by the church\'s poor relief.',cl:['The long rows of identical windows mark the residents\' rooms.','The building wraps around a large enclosed courtyard garden.']},
+stopera:{u:'Built as two buildings in one: the city hall and the opera house.',cl:['The curved opera house faces the Amstel; the straighter office wings behind are the city hall.']},
+scheepvaarthuis:{u:'Shared offices for six shipping companies, designed to show off the wealth of Dutch shipping.',cl:['Sea gods, ships, compass points and sea creatures cover the façade and ironwork.','The pointed corner faces the old harbour, like the prow of a ship.']},
+montelbaanstoren:{u:'A defensive tower guarding the shipyards outside the medieval city.',cl:['The squat, massive lower part was built for defence; the elegant spire came later, when it was no longer needed.']},
+bartolotti:{u:'A merchant\'s house and the base of his trading and banking business.',cl:['The raised entrance above street level showed status and kept the front room dry.','The mottos on the façade celebrate honesty and hard work in business.']},
+hoofden:{u:'A grand merchant\'s house, with storage space for goods in the attic.',cl:['The heads of gods show off its owner\'s Classical learning and wealth.']},
+'west-indisch':{u:'Built as the city\'s meat hall, it was then rented as headquarters of the Dutch West India Company.',cl:['The large ground-floor hall reflects its first life as a market for meat.']},
+'oost-indisch':{u:'Headquarters of the VOC: meeting rooms for the directors, offices and storage.',cl:['The VOC monogram above the doorway marks the company\'s building.']},
+trippenhuis:{u:'A double mansion for two brothers whose fortune came from the arms trade.',cl:['The chimneys are shaped like mortars.','Weapons and military trophies decorate the façade.']},
+tuschinski:{u:'Built as a luxury cinema – and it has never stopped being one.',cl:['The two towers and lavish foyer were designed to make a night at the cinema feel like a palace.']},
+'ons-lieve-heer':{u:'A merchant\'s home with a church secretly fitted into its attic, at a time when Catholics could not worship in public.',cl:['From the street it looks like an ordinary canal house.','Inside, the church stretches across the attics of three houses.']},
+'sint-nicolaas':{u:'A large Catholic church built once Catholics could worship openly again.',cl:['Its Baroque dome and towers deliberately stand out from the plain Protestant churches.']},
+'magna-plaza':{u:'The city\'s main post office.',cl:['The huge public hall with galleries around it is where the post counters stood.']},
+'amsterdam-museum':{u:'A convent, then the city orphanage for children of Amsterdam citizens, for nearly 400 years.',cl:['Boys and girls had separate courtyards, which still exist.','The gate carries a verse and carvings of orphans in their red-and-black uniforms.']},
+'felix-meritis':{u:'The building of an Enlightenment society for arts and sciences, with rooms for music, drawing, physics and trade.',cl:['The name "Felix Meritis" is written on the façade.','An observatory was built on the roof.']},
+'van-loon':{u:'A wealthy family\'s canal house, with a garden and stables behind.',cl:['The coach house at the back of the garden, disguised as a temple, held carriages and horses that came in from the street behind.']},
+'de-bazel':{u:'Head office of the Netherlands Trading Society, a bank and trading company linked to the colonies.',cl:['A strongroom in the basement once held the company\'s valuables.','The heavy granite and brick façade was meant to look unshakeable, like a bank.']},
+schouwburg:{u:'A theatre for plays and operettas – until the occupiers turned it into a deportation centre.',cl:['The auditorium was removed after the war; its open, empty space is now the memorial.']},
+nemo:{u:'A science museum, built on top of a road tunnel.',cl:['The building rises from the water where the IJ tunnel goes underground.']},
+scheepvaartmuseum:{u:'The Admiralty\'s storehouse for sails, ropes, weapons and supplies for the navy.',cl:['It stands in the water so ships could load directly at its doors.','Four wings around a courtyard made it easy to store and guard supplies.']},
+eye:{u:'Built as a film museum and cinema.'},
+'singel-7':{u:'An ordinary canal house.',cl:['What looks like a tiny house is really the narrow back of a house facing the other way.']},
+pinto:{u:'A merchant\'s house, rebuilt to show off the wealth of the De Pinto family.',cl:['Its Italian-style front stands out from its Dutch neighbours.']},
+noorderkerk:{u:'A church for the poor workers of the new Jordaan district.',cl:['Four equal arms around a central pulpit, so everyone could hear the preacher.']},
+karthuizerhof:{u:'An almshouse where the city housed poor widows.',cl:['Rows of identical small homes face a shared courtyard.','The water pumps in the courtyard were their shared water supply.']},
+'claes-claesz':{u:'An almshouse for the elderly, funded by a Mennonite cloth merchant.',cl:['Small identical homes, reached through narrow passages from the street.']},
+'sint-andries':{u:'A Catholic almshouse for elderly women.',cl:['The hidden entrance and enclosed garden gave the residents a quiet, private world.']},
+'drie-hendricken':{u:'Merchant houses on the Jordaan\'s smartest canal.',cl:['Gable stones served as addresses before house numbers were introduced.']},
+brouwersgracht:{u:'Breweries and warehouses for grain, coffee, spices and other goods.',cl:['Hoist beams lifted goods from the boats.','Big wooden shutters instead of windows kept goods dark and cool.']},
+smalle:{u:'A jenever distillery with a tasting room.'},
+woonbootmuseum:{u:'A freight barge that carried cargo on the canals and rivers.',cl:['Its old cargo hold is now the living room.']},
+ooievaar:{u:'Traditionally a midwife\'s house – or perhaps a pub tied to a liqueur distillery called De Ooievaar.',cl:['The stork in the niche on the corner.']},
+oudemanhuispoort:{u:'The gateway to the city\'s home for elderly men and women.',cl:['The spectacles carved above the gate: the symbol of old age.']},
+rasphuis:{u:'The gate of the men\'s house of correction, where inmates rasped wood for dye.',cl:['Chained prisoners and tamed wild animals in the sculpture above the gate.']},
+spinhuis:{u:'The women\'s house of correction, where inmates spun wool.',cl:['The verse by Hooft above the gate speaks directly to the punished.']},
+stadsbank:{u:'The municipal pawnshop – still doing the same job.',cl:['Vondel\'s verse above the entrance speaks to people coming in to pawn their belongings.']},
+agnietenkapel:{u:'The chapel of a convent, then the first home of Amsterdam\'s university.',cl:['Tall Gothic church windows behind the gate.']}
+};
 
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
@@ -347,7 +428,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const arrow=deg=>`<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${deg}deg)"><path d="M12 2 5 20l7-4 7 4z"/></svg>`;
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
 
-$('#count').textContent=B.length+' notable buildings · tap a dot · map v4';
+$('#count').textContent=B.length+' notable buildings · tap a dot · map v6';
 
 // ---------- map ----------
 const dark=matchMedia('(prefers-color-scheme: dark)').matches;
@@ -364,20 +445,20 @@ map.on('zoomend',lblZoom);lblZoom();
 const mk={};
 B.forEach(b=>{
   const col=CATS[b.c].c;
-  const m=L.marker(b.p,{icon:L.divIcon({className:'',html:`<span class="pin" style="--c:${col}"></span>`,iconSize:[22,22],iconAnchor:[11,11]}),title:b.n,keyboard:true}).addTo(map);
-  m.bindTooltip(b.n,{permanent:true,direction:'right',offset:[12,0],className:'lbl'});
+  const m=L.marker(b.p,{icon:L.divIcon({className:'',html:`<span class="pin" style="--c:${col}"></span>`,iconSize:[16,16],iconAnchor:[8,8]}),title:b.n,keyboard:true}).addTo(map);
+  m.bindTooltip(b.n,{permanent:true,direction:'right',offset:[9,0],className:'lbl'});
   m.on('click',()=>openInfo(b.id));
   mk[b.id]=m;
 });
 
 // ---------- me ----------
 let me=null,acc=null,heading=null,sim=false,follow=false,live=false,watchId=null,compassOn=false,fixHeadingFromGPS=null;
-const meIcon=L.divIcon({className:'',iconSize:[120,120],iconAnchor:[60,60],html:`<div class="me" id="meEl"><svg class="cone off" id="cone" viewBox="0 0 120 120"><defs><radialGradient id="g" cx="60" cy="60" r="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a73e8" stop-opacity=".55"/><stop offset="1" stop-color="#1a73e8" stop-opacity="0"/></radialGradient></defs><path d="M60 60 L39 3 A60 60 0 0 1 81 3 Z" fill="url(#g)"/></svg><span class="dot"></span></div>`});
+const meIcon=L.divIcon({className:'',iconSize:[120,120],iconAnchor:[60,60],html:`<div class="me" id="meEl"><svg class="cone off" id="cone" viewBox="0 0 120 120"><defs><radialGradient id="g" cx="60" cy="60" r="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4a6f9c" stop-opacity=".55"/><stop offset="1" stop-color="#4a6f9c" stop-opacity="0"/></radialGradient></defs><path d="M60 60 L39 3 A60 60 0 0 1 81 3 Z" fill="url(#g)"/></svg><span class="dot"></span></div>`});
 let meMarker=null,accCircle=null;
 
 function placeMe(){
   if(!me)return;
-  if(!meMarker){meMarker=L.marker(me,{icon:meIcon,interactive:false,zIndexOffset:1000}).addTo(map);accCircle=L.circle(me,{radius:acc||10,color:'#1a73e8',weight:1,fillOpacity:.08,interactive:false}).addTo(map)}
+  if(!meMarker){meMarker=L.marker(me,{icon:meIcon,interactive:false,zIndexOffset:1000}).addTo(map);accCircle=L.circle(me,{radius:acc||10,color:'#4a6f9c',weight:1,fillOpacity:.08,interactive:false}).addTo(map)}
   meMarker.setLatLng(me);accCircle.setLatLng(me).setRadius(acc||10);
   const el=document.getElementById('meEl');if(el)el.classList.toggle('sim',sim);
   if(follow)map.panTo(me,{animate:true});
@@ -458,6 +539,7 @@ function openInfo(id,fromHash){
        <div><small>Originally</small><span>${esc(b.then)}</span></div>
        <div style="grid-column:1/-1"><small>Today</small><span>${esc(b.now)}</span></div>
      </div>
+     ${BF[b.id]?`<h3>Built for</h3><p>${esc(BF[b.id].u)}</p>${BF[b.id].cl?`<h3>Clues to its original use</h3><ul class="clues">${BF[b.id].cl.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`:''}
      <h3>The story</h3>${b.s.map(t=>`<p>${esc(t)}</p>`).join('')}
      <h3>Look for</h3><p class="look">${esc(b.lk)}</p>
      <h3>Points of interest</h3><div class="gal" id="gal"><div class="empty">Loading photos…</div></div>
@@ -498,7 +580,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)closeLb(
 
 
 // ---------- photos (live from Wikipedia / Wikimedia Commons) ----------
-const W={'royal-palace':'Royal Palace of Amsterdam','nieuwe-kerk':'Nieuwe Kerk (Amsterdam)','oude-kerk':'Oude Kerk (Amsterdam)',beurs:'Beurs van Berlage',centraal:'Amsterdam Centraal station','anne-frank':'Anne Frank House',westerkerk:'Westerkerk',munttoren:'Munttoren',rijksmuseum:'Rijksmuseum',rembrandthuis:'Rembrandt House Museum',esnoga:'Portuguese Synagogue (Amsterdam)',schreierstoren:'Schreierstoren',waag:'Waag (Amsterdam)','houten-huis':'Begijnhof, Amsterdam',carre:'Royal Theatre Carré',hart:"H'ART Museum",stopera:'Stopera',scheepvaarthuis:'Scheepvaarthuis',montelbaanstoren:'Montelbaanstoren',bartolotti:'Bartolotti House',hoofden:'Huis met de Hoofden','west-indisch':'West-Indisch Huis','oost-indisch':'Oost-Indisch Huis',trippenhuis:'Trippenhuis',tuschinski:'Tuschinski Theatre','ons-lieve-heer':'Our Lord in the Attic','sint-nicolaas':'Basilica of Saint Nicholas (Amsterdam)','magna-plaza':'Magna Plaza','amsterdam-museum':'Amsterdam Museum','felix-meritis':'Felix Meritis','van-loon':'Museum Van Loon','de-bazel':'De Bazel',schouwburg:'Hollandsche Schouwburg',nemo:'NEMO (museum)',scheepvaartmuseum:'Het Scheepvaartmuseum',eye:'EYE Film Institute Netherlands',noorderkerk:'Noorderkerk',lindengracht:'Eel Riot',brouwersgracht:'Brouwersgracht'};
+const W={'royal-palace':'Royal Palace of Amsterdam','nieuwe-kerk':'Nieuwe Kerk (Amsterdam)','oude-kerk':'Oude Kerk (Amsterdam)',beurs:'Beurs van Berlage',centraal:'Amsterdam Centraal station','anne-frank':'Anne Frank House',westerkerk:'Westerkerk',munttoren:'Munttoren',rijksmuseum:'Rijksmuseum',rembrandthuis:'Rembrandt House Museum',esnoga:'Portuguese Synagogue (Amsterdam)',schreierstoren:'Schreierstoren',waag:'Waag (Amsterdam)','houten-huis':'Begijnhof, Amsterdam',carre:'Royal Theatre Carré',hart:"H'ART Museum",stopera:'Stopera',scheepvaarthuis:'Scheepvaarthuis',montelbaanstoren:'Montelbaanstoren',bartolotti:'Bartolotti House',hoofden:'Huis met de Hoofden','west-indisch':'West-Indisch Huis','oost-indisch':'Oost-Indisch Huis',trippenhuis:'Trippenhuis',tuschinski:'Tuschinski Theatre','ons-lieve-heer':'Our Lord in the Attic','sint-nicolaas':'Basilica of Saint Nicholas (Amsterdam)','magna-plaza':'Magna Plaza','amsterdam-museum':'Amsterdam Museum','felix-meritis':'Felix Meritis','van-loon':'Museum Van Loon','de-bazel':'De Bazel',schouwburg:'Hollandsche Schouwburg',nemo:'NEMO (museum)',scheepvaartmuseum:'Het Scheepvaartmuseum',eye:'EYE Film Institute Netherlands',noorderkerk:'Noorderkerk',lindengracht:'Eel Riot',brouwersgracht:'Brouwersgracht',oudemanhuispoort:'Oudemanhuispoort',rasphuis:'Rasphuis',agnietenkapel:'Agnietenkapel'};
 const POI={
 'royal-palace':[['Atlas Paleis op de Dam','Atlas carrying the globe on the rear façade'],['Burgerzaal Paleis op de Dam','The Citizens\' Hall, with the world mapped in its marble floor']],
 'nieuwe-kerk':[['Nieuwe Kerk Amsterdam interior','Inside the Nieuwe Kerk'],['Nieuwe Kerk Amsterdam preekstoel','The richly carved pulpit']],
@@ -549,7 +631,13 @@ brouwersgracht:[['Brouwersgracht pakhuizen','Warehouses with hoist beams and shu
 smalle:[["'t Smalle Egelantiersgracht",'The café and its canal terrace']],
 papeneiland:[['Café Papeneiland Prinsengracht 2','Café Papeneiland']],
 woonbootmuseum:[['Woonbootmuseum Hendrika Maria','The houseboat Hendrika Maria']],
-descartes:[['Westermarkt 6 Descartes','The Descartes plaque']]
+descartes:[['Westermarkt 6 Descartes','The Descartes plaque']],
+ooievaar:[['Reguliersgracht 92 ooievaar','The stork in its niche'],['Huis met de Ooievaar Reguliersgracht','The corner house on the canals']],
+oudemanhuispoort:[['Oudemanhuispoort bril','The spectacles above the gate'],['Oudemanhuispoort boekenmarkt','The book stalls in the passage']],
+rasphuis:[['Rasphuispoort Heiligeweg','The Rasphuis gate sculpture']],
+spinhuis:[['Spinhuis Oudezijds Achterburgwal poort','The Spinhuis gate and verse']],
+stadsbank:[['Stadsbank van Lening Oudezijds Voorburgwal','The pawn bank entrance']],
+agnietenkapel:[['Agnietenkapel Amsterdam','The chapel and its windows']]
 };
 const WAPI='https://en.wikipedia.org/w/api.php?format=json&origin=*&';
 const CAPI='https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
@@ -619,7 +707,7 @@ $('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbi'
 
 // ---------- list ----------
 let filt=null;
-$('#chips').innerHTML=`<button data-c="" aria-pressed="true">All</button><button data-c="jordaan" aria-pressed="false" style="--c:#1a73e8"><i></i>Jordaan</button>`+Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="false" style="--c:${v.c}"><i></i>${esc(v.l)}</button>`).join('');
+$('#chips').innerHTML=`<button data-c="" aria-pressed="true">All</button><button data-c="jordaan" aria-pressed="false" style="--c:#4a6f9c"><i></i>Jordaan</button>`+Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="false" style="--c:${v.c}"><i></i>${esc(v.l)}</button>`).join('');
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.c||null;$('#chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderRows()});
 $('#q').addEventListener('input',renderRows);
 function renderRows(){
