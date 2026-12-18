@@ -122,6 +122,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #info .clues{margin:0 0 10px;padding-left:20px;font-size:16.5px}
 #info .clues li{margin-bottom:6px}
 #info .clues li::marker{color:var(--mute)}
+#info .wk p{font-size:16px}
+#info .wkm{color:var(--mute);font-size:14px!important}
+#info .wksrc{font-size:13.5px;color:var(--mute);margin-top:4px}
+#info .wksrc a{color:var(--ink)}
 #info .look{border-left:3px solid var(--c);background:var(--card);padding:12px 14px;border-radius:0 8px 8px 0}
 #info .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 #info .links a,#info .nav button{flex:1 1 150px;text-align:center;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
@@ -234,7 +238,7 @@ lk:'The clock tower carries the motto "Beidt uw tijd" – "Bide your time". Noti
 s:['The station was built on three artificial islands in the IJ, resting on thousands of wooden piles. Many Amsterdammers hated it at first: it cut the city off from its harbour view.','Cuypers also designed the Rijksmuseum, and the two buildings are often compared as twin gateways to the city.'],
 lk:'The two towers look alike, but one holds a clock and the other a dial showing the wind direction – once vital for a port city.'},
 {id:'anne-frank',n:'Anne Frank House',c:'memory',p:[52.3752,4.8840],a:'Prinsengracht 263',y:'Built 1635',by:'—',st:'Canal house with rear annex',then:'Otto Frank\'s company Opekta; hiding place 1942–44',now:'Anne Frank House museum (since 1960)',
-s:['From July 1942 to August 1944 Anne Frank, her family and four others hid in the secret annex behind the business premises. They were betrayed and deported; only Otto Frank survived.','Anne\'s diary, written here, has become one of the most read books in the world.'],
+s:['From July 1942 to August 1944 Anne Frank, her family and four others hid in the secret annex behind the business premises. In August 1944 they were discovered and deported – how they were found has never been fully established. Only Otto Frank survived.','Anne\'s diary, written here, has become one of the most read books in the world.'],
 lk:'From the front it looks like any canal house – the annex is invisible from the street. Anne wrote of hearing the bells of the Westerkerk next door.'},
 {id:'westerkerk',fa:'renaissance',n:'Westerkerk',c:'faith',p:[52.3744,4.8836],a:'Prinsengracht 279',y:'1620–1631',by:'Hendrick de Keyser (completed by others)',st:'Dutch Renaissance',then:'Protestant church',now:'Protestant church and concert venue',
 s:['At about 85 metres, its tower is the tallest church tower in Amsterdam. Rembrandt was buried here in 1669 in a rented grave; the exact spot is unknown.','The square beside it holds the Homomonument (1987), one of the first memorials to persecuted gay men and lesbians.'],
@@ -506,6 +510,32 @@ stadsbank:{u:'The municipal pawnshop – still doing the same job.',cl:['Vondel\
 agnietenkapel:{u:'The chapel of a convent, then the first home of Amsterdam\'s university.',cl:['Tall Gothic church windows behind the gate.']}
 };
 
+
+// ---------- extra facts ----------
+const DK={
+'royal-palace':['The Dam takes its name from the dam on the Amstel around which the city grew in the 13th century.','Opposite stands the National Monument (1956), the memorial to Dutch victims of the Second World War.','Inside is one of the largest collections of Empire furniture in the world, left from Louis Napoleon\'s years here.'],
+'nieuwe-kerk':['A fire in 1645 gutted the church; the richly carved pulpit dates from the rebuilding afterwards.','The case of its great organ was designed by Jacob van Campen, architect of the palace next door.'],
+'oude-kerk':['A few 16th-century stained-glass windows survived the iconoclasm of 1566, when Protestant crowds stripped churches of images.'],
+beurs:['Berlage worked with artists such as sculptor Lambertus Zijl and painter Jan Toorop on the decoration.','The stock exchange soon moved to a building of its own nearby; the great halls are now used for concerts and events.'],
+centraal:['Free ferries leave from behind the station to Amsterdam-Noord, day and night.','The North–South metro line, opened in 2018, runs deep beneath the station.'],
+'anne-frank':['Anne was given the diary for her 13th birthday on 12 June 1942, a few weeks before the family went into hiding.','Helper Miep Gies rescued the diary after the arrest; Otto Frank had it published in 1947 as "Het Achterhuis".','Anne died in the Bergen-Belsen camp in early 1945.'],
+westerkerk:['Rembrandt\'s son Titus was also buried here.','Princess Beatrix married Claus von Amsberg here in 1966.'],
+munttoren:['Its carillon was cast by the Hemony brothers, the great 17th-century bell founders.','The floating Flower Market lines the Singel right beside it.'],
+rijksmuseum:['The national museum was founded in The Hague in 1800 and moved to Amsterdam in 1808 on Louis Napoleon\'s orders.','The Night Watch hangs at the end of the Gallery of Honour, on the building\'s central axis.'],
+rembrandthuis:['The house opened as a museum in 1911.','The museum holds an almost complete collection of Rembrandt\'s etchings.'],
+esnoga:['The philosopher Baruch Spinoza grew up in this Portuguese-Jewish community, which expelled him in 1656 – before this synagogue was built.'],
+waag:['The Jewish Historical Museum was founded in the Waag in 1932.'],
+'houten-huis':['The English Reformed Church in the Begijnhof has served English-speaking Protestants since 1607.'],
+carre:['Carré is the great stage of Dutch cabaret: generations of comedians have played their big shows here.'],
+stopera:['The NAP height reference, used far beyond the Netherlands, goes back to water-level marks set in Amsterdam in the 17th century.'],
+bartolotti:['Next door, Herengracht 168 has the first neck gable – the pair make a perfect side-by-side lesson in gable styles.'],
+scheepvaartmuseum:['The original VOC ship Amsterdam ran aground near Hastings in England in 1749; its wreck still lies in the sand there.'],
+'de-bazel':['The City Archives keep records going back to the Middle Ages, including the 1275 toll privilege – the oldest document that mentions Amsterdam.'],
+schouwburg:['Hundreds of Jewish children were smuggled out through the crèche across the street, with the help of Walter Süskind and others.'],
+'herengracht-168':['It stands next to the Bartolotti House, so you can compare a step gable and a neck gable side by side.'],
+'zandhoek-10':['The Western Islands were built in the 17th century for shipyards and warehouses, and still feel like a village.']
+};
+
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
 const R=Math.PI/180;
@@ -518,7 +548,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const arrow=deg=>`<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${deg}deg)"><path d="M12 2 5 20l7-4 7 4z"/></svg>`;
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
 
-$('#count').textContent=B.length+' buildings · map v8';
+$('#count').textContent=B.length+' buildings · map v9';
 
 // ---------- map ----------
 const dark=matchMedia('(prefers-color-scheme: dark)').matches;
@@ -626,6 +656,8 @@ function openInfo(id,fromHash){
      ${facSection(b)}
      ${BF[b.id]?`<h3>Built for</h3><p>${esc(BF[b.id].u)}</p>${BF[b.id].cl?`<h3>Clues to its original use</h3><ul class="clues">${BF[b.id].cl.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`:''}
      <h3>The story</h3>${b.s.map(t=>`<p>${esc(t)}</p>`).join('')}
+     ${DK[b.id]?`<h3>Did you know?</h3><ul class="clues">${DK[b.id].map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
+     <h3>More about this building</h3><div class="wk" id="wk"><p class="wkm">Loading…</p></div>
      <h3>Look for</h3><p class="look">${esc(b.lk)}</p>
      <h3>Points of interest</h3><div class="gal" id="gal"><div class="empty">Loading photos…</div></div>
      <div class="links">
@@ -637,7 +669,7 @@ function openInfo(id,fromHash){
    </div>`;
   $('#infoBody').scrollTop=0;
   updateRel();
-  loadPhotos(b);
+  loadPhotos(b);loadText(b);
   $('#info').classList.add('open');$('#info').setAttribute('aria-hidden','false');
   if(!fromHash&&location.hash!=='#'+id){
     if(wasOpen)history.replaceState(null,'','#'+id);
@@ -796,6 +828,44 @@ const closeLb=()=>{$('#lb').hidden=true;$('#lbi').removeAttribute('src')};
 $('#lbx').addEventListener('click',closeLb);
 $('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbi')closeLb()});
 
+
+
+// ---------- longer text (live from Wikipedia) ----------
+const textCache=new Map();
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function fits(b,title){
+  const t=norm(title);
+  const words=norm(b.n+' '+b.a).split(/[^a-z0-9]+/).filter(w=>w.length>=5&&!['amsterdam','house','building','museum','theatre','church','street'].includes(w));
+  return words.some(w=>t.includes(w));
+}
+async function wikiText(lang,params){
+  const j=await getJ(`https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&prop=extracts&exintro=1&explaintext=1&exlimit=1&`+params);
+  const pg=Object.values((j.query&&j.query.pages)||{}).sort((a,c)=>(a.index||0)-(c.index||0))[0];
+  return pg&&pg.extract&&pg.extract.length>80?{lang,title:pg.title,text:pg.extract}:null;
+}
+async function loadText(b){
+  let d=textCache.get(b.id);
+  if(d===undefined){
+    d=null;
+    try{
+      if(W[b.id])d=await wikiText('en','titles='+encodeURIComponent(W[b.id]));
+      if(!d)for(const lang of ['en','nl']){
+        const r=await wikiText(lang,'generator=search&gsrlimit=1&gsrsearch='+encodeURIComponent(b.n+' Amsterdam'));
+        if(r&&fits(b,r.title)){d=r;break}
+      }
+    }catch(e){d=false}
+    if(d!==false)textCache.set(b.id,d);
+  }
+  if(openId!==b.id)return;
+  const el=document.getElementById('wk');if(!el)return;
+  if(d===false){el.innerHTML='<p class="wkm">Couldn\'t load more text – it needs an internet connection.</p>';return}
+  if(!d){el.innerHTML='<p class="wkm">No encyclopedia article found for this building yet – the sections above are the full story.</p>';return}
+  let t=d.text.trim();
+  if(t.length>2200){t=t.slice(0,2200);t=t.slice(0,Math.max(t.lastIndexOf('. ')+1,600))+' …'}
+  const url=`https://${d.lang}.wikipedia.org/wiki/${encodeURIComponent(d.title.replace(/ /g,'_'))}`;
+  el.innerHTML=t.split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')+
+    `<p class="wksrc">From Wikipedia${d.lang==='nl'?' (in Dutch)':''}: “${esc(d.title)}”, CC BY-SA. <a href="${esc(url)}" target="_blank" rel="noopener">Read the full article</a></p>`;
+}
 
 // ---------- façade section + guide ----------
 function facSection(b){
