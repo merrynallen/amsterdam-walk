@@ -100,6 +100,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 </div>
 
 <div id="toast" role="status"></div>
+<div id="lb" hidden role="dialog" aria-label="Photo"><button class="x" id="lbx" aria-label="Close photo" style="top:calc(env(safe-area-inset-top) + 12px)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lbi" alt=""><b id="lbc"></b><p id="lbd"></p><a id="lba" target="_blank" rel="noopener">Photographer, licence and full size</a></div>
 
 <style>
 #info .hero{position:relative;color:#fff;background:var(--c);padding:22px 18px 18px;border-radius:20px 20px 0 0}
@@ -120,6 +121,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #info .links a,#info .nav button{flex:1 1 150px;text-align:center;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 #info .nav{display:flex;gap:8px;margin-top:8px}
 #info .note{color:var(--mute);font-size:13px;margin-top:18px}
+
+#info .ph{margin:0;height:40vh;min-height:220px;max-height:420px;background:var(--c);position:relative;border-radius:20px 20px 0 0;overflow:hidden;cursor:zoom-in}
+#info .ph img{width:100%;height:100%;object-fit:cover;display:block}
+#info .ph figcaption{position:absolute;left:8px;bottom:6px;font-size:11px;color:#fff;background:#0008;padding:2px 7px;border-radius:5px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info .phload{color:#fff;opacity:.85;display:grid;place-items:center;height:100%;font-size:14px}
+#info .ph + .hero{border-radius:0}
+#info .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 6px;scrollbar-width:none}
+#info .gal figure{flex:0 0 78%;max-width:340px;margin:0;scroll-snap-align:start;cursor:zoom-in}
+#info .gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:var(--line)}
+#info .gal figcaption{font-size:14.5px;margin-top:6px;font-weight:600;line-height:1.3}
+#info .gal figcaption small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:2px}
+#info .gal .empty{color:var(--mute);font-size:14px;padding:4px 0}
+#lb{position:fixed;inset:0;z-index:1000;background:#000;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 60px) 14px calc(env(safe-area-inset-bottom) + 18px);color:#fff}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:68vh;object-fit:contain;margin:0 auto;display:block}
+#lb b{display:block;margin-top:14px;font-size:16px}
+#lb p{font-size:14px;margin:4px 0 8px;opacity:.85;max-height:20vh;overflow:auto}
+#lb a{color:#9cc3ff;font-size:14px}
 </style>
 <section class="sheet" id="info" aria-label="Building details" aria-hidden="true">
   <button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -276,7 +295,44 @@ s:['Often called the narrowest house in Amsterdam: the front door is barely wide
 lk:'Compare its tiny frontage with the neighbours – the city once taxed houses by width.'},
 {id:'pinto',n:'Huis De Pinto',c:'trade',p:[52.3708,4.9004],a:'Sint Antoniesbreestraat 69',y:'Remodelled 1680',by:'—',st:'Italian-inspired Classicism',then:'Home of Sephardic merchant Isaac de Pinto',now:'Cultural venue',
 s:['Isaac de Pinto, whose family had fled Portugal, gave the house a fashionable Italian-style front.','In the 1970s the area was being cleared for a metro line and road. Residents protested and saved it.'],
-lk:'Look up at the painted ceilings inside, with birds and cherubs.'}
+lk:'Look up at the painted ceilings inside, with birds and cherubs.'},
+// ---- Jordaan (j:1) ----
+{id:'noorderkerk',j:1,n:'Noorderkerk',c:'faith',p:[52.3785,4.8866],a:'Noordermarkt 48',y:'1620–1623',by:'Hendrick de Keyser, completed by his son Pieter',st:'Dutch Renaissance, Greek-cross plan',then:'Protestant church for the working-class Jordaan',now:'Church and concert venue; markets on the square',
+s:['Built for the poor newcomers of the Jordaan, it was one of the first churches in Amsterdam designed entirely around the pulpit, with four equal arms so everyone could hear the sermon.','On the Noordermarkt outside, an open-air meeting on 24 February 1941 called Amsterdammers to the February Strike – the first mass protest in occupied Europe against the persecution of Jews.'],
+lk:'Look for the monument on the square commemorating the February Strike. Come on Monday morning for the flea market or Saturday for the farmers\' market.'},
+{id:'karthuizerhof',j:1,n:'Karthuizerhof',c:'memory',p:[52.3790,4.8838],a:'Karthuizersstraat 21–131',y:'1650',by:'Daniël Stalpaert',st:'Dutch Classicism',then:'Huiszitten-Weduwenhof – housing for poor widows',now:'Rental homes around a public courtyard',
+s:['One of the largest hofjes in the city, built on land that once belonged to a Carthusian monastery, which was closed after the city became Protestant in 1578.','The city provided small homes here for widows who had no other support.'],
+lk:'Two old water pumps stand in the courtyard garden. Residents live here, so walk through quietly.'},
+{id:'claes-claesz',j:1,n:'Claes Claesz Hofje',c:'memory',p:[52.3768,4.8838],a:'1e Egelantiersdwarsstraat 3',y:'Founded 1616',by:'—',st:'Hofje of small 17th-century houses',then:'Almshouse founded by Mennonite cloth merchant Claes Claesz Anslo',now:'Student housing',
+s:['A maze of three small courtyards hidden behind ordinary street fronts. Anslo founded it for elderly people in need.','Hofjes like this were the welfare system of the Golden Age, paid for by wealthy citizens who also hoped to secure their salvation and reputation.'],
+lk:'Look for the gable stones and the narrow passages linking the courtyards. Keep your voice down – people live here.'},
+{id:'sint-andries',j:1,n:'Sint Andrieshofje',c:'faith',p:[52.3765,4.8824],a:'Egelantiersgracht 107–145',y:'1614–1617',by:'—',st:'Hofje',then:'Catholic almshouse for elderly women, funded by Jan Gerritsz Ruysch',now:'Residential courtyard',
+s:['One of the oldest surviving hofjes in Amsterdam. It was founded for Catholic women at a time when Catholics could not worship in public.','The tiny garden is still one of the quietest spots in the Jordaan.'],
+lk:'The entrance corridor is lined with blue-and-white Delft tiles. If the door is open, step in quietly.'},
+{id:'drie-hendricken',j:1,n:'De Drie Hendricken',c:'design',p:[52.3747,4.8824],a:'Bloemgracht 87–91',y:'1642',by:'—',st:'Stepped gables (Dutch Renaissance)',then:'Three merchant houses',now:'Homes, owned by the Hendrick de Keyser Association',
+s:['Three matching stepped-gable houses on what was once called the "Herengracht of the Jordaan", the poshest canal in the neighbourhood.','The Bloemgracht ("flower canal") was home to dyers and paint-makers in the 17th century.'],
+lk:'Find the three gable stones: a farmer (De Landman), a townsman (De Stedeman) and a sailor (De Seeman).'},
+{id:'rembrandt-rozengracht',j:1,n:'Rembrandt\'s last home',c:'art',p:[52.3734,4.8786],a:'Rozengracht 184',y:'Lived here 1660–1669',by:'—',st:'Original house replaced',then:'Rented home of Rembrandt after his bankruptcy',now:'Plaque on a later building',
+s:['After losing his grand house on the Jodenbreestraat, Rembrandt moved to this modest street in the Jordaan with Hendrickje Stoffels and his son Titus.','He painted some of his greatest late works here and died here in 1669, poor and largely forgotten. The Rozengracht itself was a canal until it was filled in in 1891.'],
+lk:'Look for the plaque with a portrait of Rembrandt on the façade.'},
+{id:'lindengracht',j:1,n:'Lindengracht – Eel Riot',c:'memory',p:[52.3800,4.8838],a:'Lindengracht',y:'Canal filled in 1895',by:'—',st:'Former canal, now a wide street',then:'Canal and working-class neighbourhood',now:'Street with the Saturday market',
+s:['In July 1886 police tried to stop "palingtrekken", a cruel folk game in which people tried to pull a live eel off a rope strung over the canal. Residents fought back.','The Eel Riot (Palingoproer) escalated over two days; the army was called in and 26 people were killed.'],
+lk:'Look for the old gable stones along the street, and the Saturday market that now fills it.'},
+{id:'brouwersgracht',j:1,n:'Brouwersgracht warehouses',c:'trade',p:[52.3802,4.8890],a:'Brouwersgracht',y:'17th century',by:'—',st:'Canal warehouses',then:'Breweries and warehouses for goods from the VOC and Baltic trade',now:'Apartments and houseboats',
+s:['The "brewers\' canal" was named after the breweries that lined it. Warehouses stored grain, spices, coffee and other goods.','Often called one of the most beautiful canals in Amsterdam, it marks the northern edge of the Jordaan.'],
+lk:'Notice the hoist beams at the top and the large wooden shutters where cargo was swung in from boats.'},
+{id:'smalle',j:1,n:'Café \'t Smalle',c:'trade',p:[52.3762,4.8854],a:'Egelantiersgracht 12',y:'1780',by:'—',st:'Canal-side café',then:'Jenever distillery and tasting room of Pieter Hoppe',now:'Brown café with a canal terrace',
+s:['Pieter Hoppe opened a distillery and tasting room here in 1780; his Hoppe jenever became a well-known Amsterdam brand.','Today it is one of the most photographed brown cafés in the city, with a small terrace right on the water.'],
+lk:'Look for the narrow façade and the terrace at canal level.'},
+{id:'papeneiland',j:1,n:'Café Papeneiland',c:'faith',p:[52.3803,4.8879],a:'Prinsengracht 2',y:'Building 1642',by:'—',st:'Canal house with step gable',then:'Café',now:'Brown café',
+s:['"Papists\' island" gets its name from a hidden Catholic church once nearby. Legend says a secret tunnel ran under the canal so worshippers could escape.','It is said to be one of the oldest cafés in Amsterdam still in use.'],
+lk:'Look at the Delft tiles and old stove inside, and the gable stone outside.'},
+{id:'woonbootmuseum',j:1,n:'Houseboat Museum',c:'design',p:[52.3707,4.8830],a:'Prinsengracht, opposite no. 296',y:'Boat built 1914',by:'—',st:'Converted cargo barge',then:'Freight barge "Hendrika Maria"',now:'Museum showing life on a houseboat',
+s:['Amsterdam has around 2,500 houseboats. Many began as cargo barges that became homes after the Second World War, when housing was scarce.','Step aboard to see how compact life on the water works.'],
+lk:'Compare the old barges with the modern box-shaped "arks" along the same canal.'},
+{id:'descartes',j:1,n:'Descartes\' house',c:'memory',p:[52.3750,4.8848],a:'Westermarkt 6',y:'Lived here 1634',by:'—',st:'Canal house',then:'Home of philosopher René Descartes',now:'Private building with plaque',
+s:['The French philosopher René Descartes lived in the Dutch Republic for about twenty years, valuing its freedom of thought.','He stayed in this house in 1634, a few years before publishing his "Discourse on the Method".'],
+lk:'Look for the plaque on the façade, close to the Westerkerk.'}
 ];
 
 // ---------- helpers ----------
@@ -291,7 +347,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const arrow=deg=>`<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${deg}deg)"><path d="M12 2 5 20l7-4 7 4z"/></svg>`;
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
 
-$('#count').textContent=B.length+' notable buildings · tap a dot · map v2';
+$('#count').textContent=B.length+' notable buildings · tap a dot · map v4';
 
 // ---------- map ----------
 const dark=matchMedia('(prefers-color-scheme: dark)').matches;
@@ -391,7 +447,8 @@ function openInfo(id,fromHash){
   const q=encodeURIComponent(b.n+' Amsterdam');
   $('#info').style.setProperty('--c',cat.c);
   $('#infoBody').innerHTML=`
-   <div class="hero"><div class="cat">${esc(cat.l)}</div><h2>${esc(b.n)}</h2><div class="addr">${esc(b.a)}</div>
+   <figure class="ph" id="ph"><div class="phload">Loading photo…</div></figure>
+   <div class="hero"><div class="cat">${esc(cat.l)}${b.j?' · Jordaan':''}</div><h2>${esc(b.n)}</h2><div class="addr">${esc(b.a)}</div>
      <div class="rel" id="rel"></div></div>
    <div class="body">
      <div class="facts">
@@ -403,15 +460,17 @@ function openInfo(id,fromHash){
      </div>
      <h3>The story</h3>${b.s.map(t=>`<p>${esc(t)}</p>`).join('')}
      <h3>Look for</h3><p class="look">${esc(b.lk)}</p>
+     <h3>Points of interest</h3><div class="gal" id="gal"><div class="empty">Loading photos…</div></div>
      <div class="links">
        <a href="https://en.wikipedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">Read more on Wikipedia</a>
        <a href="https://www.google.com/maps/dir/?api=1&destination=${b.p[0]},${b.p[1]}&travelmode=walking" target="_blank" rel="noopener">Walking directions</a>
      </div>
      <div class="nav">${nextNear?`<button data-go="${nextNear.id}">Next nearest: ${esc(nextNear.n)}</button>`:''}<button data-map="${b.id}">Show on map</button></div>
-     <p class="note">Facts summarised from public histories; positions on the map are approximate.</p>
+     <p class="note">Facts summarised from public histories; positions on the map are approximate. Photos load live from Wikipedia and Wikimedia Commons – tap any photo for its photographer and licence.</p>
    </div>`;
   $('#infoBody').scrollTop=0;
   updateRel();
+  loadPhotos(b);
   $('#info').classList.add('open');$('#info').setAttribute('aria-hidden','false');
   if(!fromHash&&location.hash!=='#'+id){
     if(wasOpen)history.replaceState(null,'','#'+id);
@@ -435,17 +494,138 @@ function closeInfo(){
 }
 document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',()=>{x.closest('.sheet').id==='info'?closeInfo():closeSheet('#list')}));
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&B.some(b=>b.id===id))openInfo(id,true);else{pushed=false;closeSheet('#info');openId=null}});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(openId)closeInfo();else closeSheet('#list')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)closeLb();else if(openId)closeInfo();else closeSheet('#list')}});
+
+
+// ---------- photos (live from Wikipedia / Wikimedia Commons) ----------
+const W={'royal-palace':'Royal Palace of Amsterdam','nieuwe-kerk':'Nieuwe Kerk (Amsterdam)','oude-kerk':'Oude Kerk (Amsterdam)',beurs:'Beurs van Berlage',centraal:'Amsterdam Centraal station','anne-frank':'Anne Frank House',westerkerk:'Westerkerk',munttoren:'Munttoren',rijksmuseum:'Rijksmuseum',rembrandthuis:'Rembrandt House Museum',esnoga:'Portuguese Synagogue (Amsterdam)',schreierstoren:'Schreierstoren',waag:'Waag (Amsterdam)','houten-huis':'Begijnhof, Amsterdam',carre:'Royal Theatre Carré',hart:"H'ART Museum",stopera:'Stopera',scheepvaarthuis:'Scheepvaarthuis',montelbaanstoren:'Montelbaanstoren',bartolotti:'Bartolotti House',hoofden:'Huis met de Hoofden','west-indisch':'West-Indisch Huis','oost-indisch':'Oost-Indisch Huis',trippenhuis:'Trippenhuis',tuschinski:'Tuschinski Theatre','ons-lieve-heer':'Our Lord in the Attic','sint-nicolaas':'Basilica of Saint Nicholas (Amsterdam)','magna-plaza':'Magna Plaza','amsterdam-museum':'Amsterdam Museum','felix-meritis':'Felix Meritis','van-loon':'Museum Van Loon','de-bazel':'De Bazel',schouwburg:'Hollandsche Schouwburg',nemo:'NEMO (museum)',scheepvaartmuseum:'Het Scheepvaartmuseum',eye:'EYE Film Institute Netherlands',noorderkerk:'Noorderkerk',lindengracht:'Eel Riot',brouwersgracht:'Brouwersgracht'};
+const POI={
+'royal-palace':[['Atlas Paleis op de Dam','Atlas carrying the globe on the rear façade'],['Burgerzaal Paleis op de Dam','The Citizens\' Hall, with the world mapped in its marble floor']],
+'nieuwe-kerk':[['Nieuwe Kerk Amsterdam interior','Inside the Nieuwe Kerk'],['Nieuwe Kerk Amsterdam preekstoel','The richly carved pulpit']],
+'oude-kerk':[['Oude Kerk Amsterdam houten gewelf','The medieval wooden vault'],['Belle statue Oudekerksplein','Belle, honouring sex workers worldwide']],
+beurs:[['Beurs van Berlage toren','The clock tower – "Beidt uw tijd"'],['Beurs van Berlage grote zaal','The great exchange hall']],
+centraal:[['Centraal Station Amsterdam windwijzer','The wind-direction dial on the east tower'],['Centraal Station Amsterdam gevel','The main façade']],
+'anne-frank':[['Achterhuis Anne Frank Huis','The secret annex'],['Prinsengracht 263 Anne Frank Huis','The front on the Prinsengracht']],
+westerkerk:[['Westerkerk keizerskroon','The imperial crown on the tower'],['Homomonument Amsterdam','The Homomonument beside the church']],
+munttoren:[['Munttoren Amsterdam','The Mint Tower and its spire'],['Munttoren klok','Clock faces and carillon']],
+rijksmuseum:[['Rijksmuseum fietstunnel','The cycle passage through the building'],['Rijksmuseum Eregalerij','The Gallery of Honour']],
+rembrandthuis:[['Rembrandthuis schilderatelier','Rembrandt\'s studio'],['Rembrandthuis interieur','Rooms recreated from the 1656 inventory']],
+esnoga:[['Portugese Synagoge interieur kroonluchters','Interior lit by candle chandeliers'],['Portugese Synagoge Amsterdam exterieur','The synagogue and its courtyard buildings']],
+schreierstoren:[['Schreierstoren Henry Hudson','The Henry Hudson plaque'],['Schreierstoren Amsterdam','The tower on the old harbour']],
+waag:[['Waag Nieuwmarkt','The Waag on the Nieuwmarkt'],['Waag Amsterdam theatrum anatomicum','The old anatomy theatre upstairs']],
+'houten-huis':[['Houten Huis Begijnhof','The wooden house at no. 34'],['Begijnhof Amsterdam binnenhof','The Begijnhof courtyard']],
+carre:[['Koninklijk Theater Carré gevel','The façade on the Amstel'],['Carré theaterzaal','The auditorium']],
+hart:[['Amstelhof Amsterdam','The long façade on the Amstel'],['Amstelhof binnenplaats','The courtyard garden']],
+stopera:[['Normaal Amsterdams Peil Stopera','The NAP display in the passage'],['Stopera Amstel','City Hall and opera from the Amstel']],
+scheepvaarthuis:[['Scheepvaarthuis gevel detail','Sculpted sea gods and ships on the façade'],['Scheepvaarthuis trappenhuis','The stairwell, lamps and stained glass']],
+montelbaanstoren:[['Montelbaanstoren Oudeschans','The tower over the Oudeschans'],['Montelbaanstoren spits','The spire added in 1606']],
+bartolotti:[['Huis Bartolotti gevel','The curving Renaissance façade'],['Huis Bartolotti Herengracht','On the bend of the Herengracht']],
+hoofden:[['Huis met de Hoofden koppen','The six heads of Classical gods'],['Huis met de Hoofden Keizersgracht','The full façade']],
+'west-indisch':[['Peter Stuyvesant West-Indisch Huis','Peter Stuyvesant in the courtyard'],['West-Indisch Huis Herenmarkt','The building on the Herenmarkt']],
+'oost-indisch':[['Oost-Indisch Huis binnenplaats','The VOC courtyard'],['Oost-Indisch Huis VOC','The VOC headquarters']],
+trippenhuis:[['Trippenhuis schoorstenen','The mortar-shaped chimneys'],['Kloveniersburgwal 26 smalste huis','The Little Trippenhuis opposite']],
+tuschinski:[['Tuschinski theater grote zaal','The main auditorium'],['Tuschinski foyer','The foyer']],
+'ons-lieve-heer':[['Ons\' Lieve Heer op Solder kerkzaal','The hidden church in the attic'],['Ons\' Lieve Heer op Solder gevel','The ordinary-looking canal house front']],
+'sint-nicolaas':[['Sint-Nicolaasbasiliek interieur','Inside the basilica'],['Sint-Nicolaaskerk Amsterdam koepel','Towers and dome']],
+'magna-plaza':[['Magna Plaza torentjes','The pear-shaped turrets'],['Magna Plaza interieur','The galleried interior']],
+'amsterdam-museum':[['Burgerweeshuis poort Kalverstraat','The orphanage gate on the Kalverstraat'],['Burgerweeshuis binnenplaats','The orphanage courtyard']],
+'felix-meritis':[['Felix Meritis gevel','The giant columns'],['Felix Meritis concertzaal','The oval concert hall']],
+'van-loon':[['Museum Van Loon koetshuis','The coach house disguised as a temple'],['Museum Van Loon interieur','Period rooms']],
+'de-bazel':[['De Bazel Vijzelstraat gevel','The striped façade'],['De Bazel Schatkamer','The treasure room']],
+schouwburg:[['Hollandsche Schouwburg namenwand','The wall of names'],['Hollandsche Schouwburg gevel','The theatre façade']],
+nemo:[['NEMO dak Amsterdam','The roof terrace'],['NEMO Renzo Piano Oosterdok','The ship-like building']],
+scheepvaartmuseum:[['replica VOC-schip Amsterdam','Replica of the VOC ship Amsterdam'],['Scheepvaartmuseum glazen dak binnenplaats','The glass roof over the courtyard']],
+eye:[['EYE Filmmuseum IJ','The building across the IJ'],['EYE Filmmuseum interieur','Inside the arena']],
+'singel-7':[['Singel 7 Amsterdam','The narrow front of Singel 7']],
+pinto:[['Huis De Pinto Sint Antoniesbreestraat','The Italian-style façade'],['Huis De Pinto plafondschildering','The painted ceilings']],
+noorderkerk:[['Noorderkerk Amsterdam','The Greek-cross church'],['Februaristaking monument Noordermarkt','February Strike memorial on the Noordermarkt']],
+karthuizerhof:[['Karthuizerhof pomp','The courtyard water pumps'],['Karthuizerhof Amsterdam','The courtyard']],
+'claes-claesz':[['Claes Claesz Hofje','The hidden courtyards'],['Claes Claesz Hofje gevelsteen','Gable stones in the hofje']],
+'sint-andries':[['Sint Andrieshofje tegels','The Delft-tiled entrance corridor'],['Sint Andrieshofje','The tiny garden']],
+'drie-hendricken':[['Bloemgracht 87-91','The three stepped gables'],['gevelsteen Bloemgracht Landman Stedeman Seeman','The farmer, townsman and sailor gable stones']],
+'rembrandt-rozengracht':[['Rozengracht 184','Rozengracht 184 and its plaque']],
+lindengracht:[['Palingoproer 1886','The Eel Riot of 1886'],['Lindengracht markt','The Saturday market']],
+brouwersgracht:[['Brouwersgracht pakhuizen','Warehouses with hoist beams and shutters']],
+smalle:[["'t Smalle Egelantiersgracht",'The café and its canal terrace']],
+papeneiland:[['Café Papeneiland Prinsengracht 2','Café Papeneiland']],
+woonbootmuseum:[['Woonbootmuseum Hendrika Maria','The houseboat Hendrika Maria']],
+descartes:[['Westermarkt 6 Descartes','The Descartes plaque']]
+};
+const WAPI='https://en.wikipedia.org/w/api.php?format=json&origin=*&';
+const CAPI='https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
+const II='&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1100';
+const strip=s=>s?new DOMParser().parseFromString(String(s),'text/html').body.textContent.replace(/\s+/g,' ').trim():'';
+const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const JUNK=/logo|icon|\bmap\b|kaart|flag|vlag|wapen|coat[_ ]of|plattegrond|floor[_ ]?plan|signature|locator|location|commons-|wiki|symbol|pictogram/i;
+function toImg(p){
+  const ii=p.imageinfo&&p.imageinfo[0];if(!ii||!/jpeg|png|webp/.test(ii.mime||''))return null;
+  const m=ii.extmetadata||{};
+  return {file:p.title,src:ii.thumburl||ii.url,w:ii.width||0,
+    desc:strip(m.ImageDescription&&m.ImageDescription.value).slice(0,220),
+    artist:strip(m.Artist&&m.Artist.value).slice(0,80),lic:strip(m.LicenseShortName&&m.LicenseShortName.value)};
+}
+async function commonsSearch(q){
+  const j=await getJ(CAPI+'action=query&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+II);
+  return Object.values((j.query&&j.query.pages)||{}).sort((a,c)=>a.index-c.index).map(toImg).filter(x=>x&&x.w>=400&&!JUNK.test(x.file))[0]||null;
+}
+async function articleImages(t){
+  const j=await getJ(WAPI+'action=query&redirects=1&titles='+encodeURIComponent(t)+'&generator=images&gimlimit=50'+II);
+  return Object.values((j.query&&j.query.pages)||{}).map(toImg).filter(x=>x&&x.w>=500&&!JUNK.test(x.file));
+}
+async function pageImage(t){
+  const j=await getJ(WAPI+'action=query&redirects=1&prop=pageimages&piprop=name&titles='+encodeURIComponent(t));
+  const p=Object.values((j.query&&j.query.pages)||{})[0];
+  return p&&p.pageimage?'File:'+p.pageimage.replace(/_/g,' '):null;
+}
+const photoCache=new Map();
+async function loadPhotos(b){
+  let data=photoCache.get(b.id);
+  if(!data){
+    const t=W[b.id];
+    const [art,pi,pois]=await Promise.all([
+      t?articleImages(t).catch(()=>[]):[],
+      t?pageImage(t).catch(()=>null):null,
+      Promise.all((POI[b.id]||[]).map(([q,cap])=>commonsSearch(q).then(x=>x&&Object.assign(x,{cap})).catch(()=>null)))
+    ]);
+    const poi=pois.filter(Boolean);
+    let hero=(pi&&art.find(a=>a.file===pi))||art[0]||null;
+    if(!hero)hero=await commonsSearch(b.n+' Amsterdam').catch(()=>null)||poi[0]||null;
+    const seen=new Set(hero?[hero.file]:[]),gal=[];
+    for(const x of [...poi,...art]){if(seen.has(x.file))continue;seen.add(x.file);gal.push(x);if(gal.length>=8)break}
+    data={hero,gal};
+    if(hero||gal.length)photoCache.set(b.id,data);
+  }
+  if(openId!==b.id)return;
+  const ph=document.getElementById('ph'),gl=document.getElementById('gal');
+  const credit=x=>[x.artist,x.lic].filter(Boolean).join(' · ')||'Wikimedia Commons';
+  if(ph){
+    if(data.hero){ph.innerHTML=`<img src="${esc(data.hero.src)}" alt="${esc(b.n)}"><figcaption>Photo: ${esc(credit(data.hero))}</figcaption>`;ph.onclick=()=>openLb(data.hero,b.n)}
+    else ph.innerHTML='<div class="phload">No photo available right now (needs an internet connection).</div>';
+  }
+  if(gl){
+    gl.innerHTML=data.gal.length?data.gal.map((x,i)=>`<figure data-i="${i}"><img src="${esc(x.src)}" alt="${esc(x.cap||x.desc||b.n)}" loading="lazy"><figcaption>${esc(x.cap||x.desc||b.n)}${x.cap&&x.desc?`<small>${esc(x.desc.slice(0,110))}</small>`:''}</figcaption></figure>`).join(''):'<div class="empty">No extra photos found.</div>';
+    gl.onclick=e=>{const f=e.target.closest('figure');if(f){const x=data.gal[+f.dataset.i];openLb(x,x.cap||b.n)}};
+  }
+}
+function openLb(x,title){
+  $('#lbi').src=x.src;$('#lbi').alt=title;$('#lbc').textContent=title;
+  $('#lbd').textContent=[x.desc,'Photo: '+([x.artist,x.lic].filter(Boolean).join(' · ')||'Wikimedia Commons')].filter(Boolean).join(' — ');
+  $('#lba').href='https://en.wikipedia.org/wiki/'+encodeURIComponent(x.file.replace(/ /g,'_'));
+  $('#lb').hidden=false;
+}
+const closeLb=()=>{$('#lb').hidden=true;$('#lbi').removeAttribute('src')};
+$('#lbx').addEventListener('click',closeLb);
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbi')closeLb()});
 
 // ---------- list ----------
 let filt=null;
-$('#chips').innerHTML=`<button data-c="" aria-pressed="true">All</button>`+Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="false" style="--c:${v.c}"><i></i>${esc(v.l)}</button>`).join('');
+$('#chips').innerHTML=`<button data-c="" aria-pressed="true">All</button><button data-c="jordaan" aria-pressed="false" style="--c:#1a73e8"><i></i>Jordaan</button>`+Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="false" style="--c:${v.c}"><i></i>${esc(v.l)}</button>`).join('');
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.c||null;$('#chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderRows()});
 $('#q').addEventListener('input',renderRows);
 function renderRows(){
   const q=$('#q').value.trim().toLowerCase();
   const ref=me||map.getCenter&&[map.getCenter().lat,map.getCenter().lng];
-  const rows=B.filter(b=>(!filt||b.c===filt)&&(!q||[b.n,b.a,b.by,b.st,b.now,b.then].join(' ').toLowerCase().includes(q)))
+  const rows=B.filter(b=>(!filt||(filt==='jordaan'?b.j:b.c===filt))&&(!q||[b.n,b.a,b.by,b.st,b.now,b.then].join(' ').toLowerCase().includes(q)))
     .map(b=>({b,d:dist(ref,b.p)})).sort((a,c)=>a.d-c.d);
   $('#rows').innerHTML=rows.map(({b,d})=>{
     const rot=me?(heading==null?bearing(me,b.p):sdiff(bearing(me,b.p),heading)):null;
