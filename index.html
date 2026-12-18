@@ -77,7 +77,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
 .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:#0006;color:#fff;display:grid;place-items:center;z-index:2}
 .x svg{width:18px;height:18px}
-.scroller{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.scroller{position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 </style>
 </head>
 <body>
@@ -193,12 +193,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #guideRows{list-style:none;margin:0;padding:6px 16px}
 #guideRows li{display:flex;gap:16px;padding:16px 4px;border-bottom:1px solid var(--line);border-radius:8px}
 #guideRows li.on{background:var(--card)}
+#guideRows li.gh{display:block;padding:18px 4px 6px;font-weight:600;font-size:15px;border:0}
+#guideRows li.gh small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+#guideRows .gex{display:flex;flex-wrap:wrap;gap:6px}
 #guideRows button{margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;font-size:14px}
 </style>
 <section class="sheet" id="guide" aria-label="Façade styles" aria-hidden="true">
   <div class="grab"></div>
   <button class="x" data-close aria-label="Close" style="background:var(--card);color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="head"><h2>Façade styles</h2><p>How Amsterdam fronts changed over the centuries, oldest first. Styles and dates follow the Amsterdam Canal Museum.</p></div>
+  <div class="head"><h2>Façade styles</h2><p>How Amsterdam fronts changed over the centuries, oldest first. Tap a building name to open it.</p></div>
   <div class="scroller"><ul id="guideRows"></ul></div>
 </section>
 
@@ -215,61 +218,61 @@ const CATS={
 };
 // Coordinates are approximate (within roughly 10–30 m).
 const B=[
-{id:'royal-palace',n:'Royal Palace',c:'trade',p:[52.3731,4.8913],a:'Dam',y:'1648–1665',by:'Jacob van Campen',st:'Dutch Classicism',then:'City Hall of Amsterdam',now:'Royal reception palace; open to visitors when not in royal use',
+{id:'royal-palace',fa:'classic',n:'Royal Palace',c:'trade',p:[52.3731,4.8913],a:'Dam',y:'1648–1665',by:'Jacob van Campen',st:'Dutch Classicism',then:'City Hall of Amsterdam',now:'Royal reception palace; open to visitors when not in royal use',
 s:['Built as the town hall at the height of the Golden Age, it was the largest secular building in Europe when finished and was nicknamed the "Eighth Wonder of the World". Its interior was a giant statement of civic pride, with the world mapped into the marble floor of the Citizens\' Hall.','In 1808 Louis Napoleon, installed as King of Holland by his brother, turned it into a royal palace. It still serves the Dutch monarch for state visits and receptions.','The whole building stands on 13,659 wooden piles driven into the soft ground.'],
 lk:'On the back (west) side, a bronze Atlas carries the globe on his shoulders high above the roof. On top of the cupola, a weathervane in the form of a cog ship – the city\'s trading emblem.'},
-{id:'nieuwe-kerk',n:'Nieuwe Kerk',c:'faith',p:[52.3743,4.8918],a:'Dam',y:'c. 1408, rebuilt after fires',by:'Unknown medieval builders',st:'Late Gothic',then:'Parish church',now:'Exhibition venue; national church for royal inaugurations',
+{id:'nieuwe-kerk',fa:'gothic',n:'Nieuwe Kerk',c:'faith',p:[52.3743,4.8918],a:'Dam',y:'c. 1408, rebuilt after fires',by:'Unknown medieval builders',st:'Late Gothic',then:'Parish church',now:'Exhibition venue; national church for royal inaugurations',
 s:['"New Church" is only new compared with the Oude Kerk. Since 1814 every Dutch monarch has been inaugurated here, most recently King Willem-Alexander in 2013, and he married Máxima here in 2002.','Naval hero Michiel de Ruyter and poet Joost van den Vondel are buried inside. A grand tower was planned in the 1640s but never built – the money and attention went to the new town hall next door.'],
 lk:'Notice the stubby ridge turret where the tower should be, and compare its scale with the palace beside it.'},
-{id:'oude-kerk',n:'Oude Kerk',c:'faith',p:[52.3743,4.8981],a:'Oudekerksplein 23',y:'Consecrated 1306',by:'Unknown medieval builders',st:'Gothic',then:'Catholic, then Protestant parish church',now:'Church and contemporary art venue',
+{id:'oude-kerk',fa:'gothic',n:'Oude Kerk',c:'faith',p:[52.3743,4.8981],a:'Oudekerksplein 23',y:'Consecrated 1306',by:'Unknown medieval builders',st:'Gothic',then:'Catholic, then Protestant parish church',now:'Church and contemporary art venue',
 s:['Amsterdam\'s oldest building, started as a wooden chapel around 1213 on the old dike. Its floor is made of around 2,500 gravestones; Rembrandt\'s wife Saskia van Uylenburgh was buried here in 1642.','The wooden vault is one of the largest medieval wooden vaults in Europe. Today the church sits in the heart of De Wallen, the red-light district, in one of the city\'s most striking contrasts.'],
 lk:'Look for "Belle", a bronze statue (2007) on the square honouring sex workers worldwide.'},
-{id:'beurs',n:'Beurs van Berlage',c:'design',p:[52.3760,4.8962],a:'Damrak 243',y:'1898–1903',by:'H.P. Berlage',st:'Rationalist brick – early Modernism',then:'Commodity exchange',now:'Conference, concert and event venue',
+{id:'beurs',fa:'amschool',n:'Beurs van Berlage',c:'design',p:[52.3760,4.8962],a:'Damrak 243',y:'1898–1903',by:'H.P. Berlage',st:'Rationalist brick – early Modernism',then:'Commodity exchange',now:'Conference, concert and event venue',
 s:['Berlage stripped away historic ornament and let brick, iron and glass speak for themselves. The building became a founding work of Dutch modern architecture and inspired the Amsterdam School.','The civil wedding of Willem-Alexander and Máxima took place here in 2002, before the church ceremony in the Nieuwe Kerk.'],
 lk:'The clock tower carries the motto "Beidt uw tijd" – "Bide your time". Notice how windows and arches follow a strict geometric rhythm.'},
-{id:'centraal',n:'Amsterdam Centraal',c:'design',p:[52.3789,4.9003],a:'Stationsplein',y:'Opened 1889',by:'Pierre Cuypers with A.L. van Gendt',st:'Neo-Renaissance with Gothic details',then:'Main railway station',now:'Main railway station – over 150,000 travellers a day',
+{id:'centraal',fa:'revival',n:'Amsterdam Centraal',c:'design',p:[52.3789,4.9003],a:'Stationsplein',y:'Opened 1889',by:'Pierre Cuypers with A.L. van Gendt',st:'Neo-Renaissance with Gothic details',then:'Main railway station',now:'Main railway station – over 150,000 travellers a day',
 s:['The station was built on three artificial islands in the IJ, resting on thousands of wooden piles. Many Amsterdammers hated it at first: it cut the city off from its harbour view.','Cuypers also designed the Rijksmuseum, and the two buildings are often compared as twin gateways to the city.'],
 lk:'The two towers look alike, but one holds a clock and the other a dial showing the wind direction – once vital for a port city.'},
 {id:'anne-frank',n:'Anne Frank House',c:'memory',p:[52.3752,4.8840],a:'Prinsengracht 263',y:'Built 1635',by:'—',st:'Canal house with rear annex',then:'Otto Frank\'s company Opekta; hiding place 1942–44',now:'Anne Frank House museum (since 1960)',
 s:['From July 1942 to August 1944 Anne Frank, her family and four others hid in the secret annex behind the business premises. They were betrayed and deported; only Otto Frank survived.','Anne\'s diary, written here, has become one of the most read books in the world.'],
 lk:'From the front it looks like any canal house – the annex is invisible from the street. Anne wrote of hearing the bells of the Westerkerk next door.'},
-{id:'westerkerk',n:'Westerkerk',c:'faith',p:[52.3744,4.8836],a:'Prinsengracht 279',y:'1620–1631',by:'Hendrick de Keyser (completed by others)',st:'Dutch Renaissance',then:'Protestant church',now:'Protestant church and concert venue',
+{id:'westerkerk',fa:'renaissance',n:'Westerkerk',c:'faith',p:[52.3744,4.8836],a:'Prinsengracht 279',y:'1620–1631',by:'Hendrick de Keyser (completed by others)',st:'Dutch Renaissance',then:'Protestant church',now:'Protestant church and concert venue',
 s:['At about 85 metres, its tower is the tallest church tower in Amsterdam. Rembrandt was buried here in 1669 in a rented grave; the exact spot is unknown.','The square beside it holds the Homomonument (1987), one of the first memorials to persecuted gay men and lesbians.'],
 lk:'The tower is crowned with the blue imperial crown of Maximilian I, which he granted to the city\'s coat of arms in 1489.'},
-{id:'munttoren',n:'Munttoren',c:'memory',p:[52.3669,4.8936],a:'Muntplein',y:'Base c. 1490; spire 1620',by:'Spire by Hendrick de Keyser',st:'Medieval gate with Renaissance spire',then:'Regulierspoort city gate; temporary mint',now:'Landmark tower with carillon; shop at the base',
+{id:'munttoren',fa:'medieval',n:'Munttoren',c:'memory',p:[52.3669,4.8936],a:'Muntplein',y:'Base c. 1490; spire 1620',by:'Spire by Hendrick de Keyser',st:'Medieval gate with Renaissance spire',then:'Regulierspoort city gate; temporary mint',now:'Landmark tower with carillon; shop at the base',
 s:['The base is what survived of the Regulierspoort gate after a fire in 1618. De Keyser added the elegant spire two years later.','Its name, "Mint Tower", dates from 1672–73, the Dutch "Disaster Year", when coins were minted here because the usual mints were in occupied territory.'],
 lk:'Listen on the quarter hour for the carillon.'},
-{id:'rijksmuseum',n:'Rijksmuseum',c:'art',p:[52.3600,4.8852],a:'Museumstraat 1',y:'1876–1885',by:'Pierre Cuypers',st:'Gothic Revival / Renaissance Revival',then:'National museum',now:'National museum – home of The Night Watch',
+{id:'rijksmuseum',fa:'revival',n:'Rijksmuseum',c:'art',p:[52.3600,4.8852],a:'Museumstraat 1',y:'1876–1885',by:'Pierre Cuypers',st:'Gothic Revival / Renaissance Revival',then:'National museum',now:'National museum – home of The Night Watch',
 s:['Cuypers, a Catholic, gave it so many church-like features that King Willem III reportedly refused to set foot in it. A public passage runs straight through the middle of the building – today one of the most photogenic cycle routes in the world.','After a decade-long renovation it reopened in 2013.'],
 lk:'Look up at the tile tableaux and painted façade scenes celebrating Dutch art history.'},
-{id:'rembrandthuis',n:'Rembrandt House',c:'art',p:[52.3694,4.9012],a:'Jodenbreestraat 4',y:'1606 (remodelled 1627)',by:'—',st:'Dutch Classicism façade',then:'Home and studio of Rembrandt, 1639–1658',now:'Rembrandt House Museum',
+{id:'rembrandthuis',fa:'classic',n:'Rembrandt House',c:'art',p:[52.3694,4.9012],a:'Jodenbreestraat 4',y:'1606 (remodelled 1627)',by:'—',st:'Dutch Classicism façade',then:'Home and studio of Rembrandt, 1639–1658',now:'Rembrandt House Museum',
 s:['Rembrandt bought the house in 1639 for 13,000 guilders, a sum he never managed to pay off. In 1656 he was declared bankrupt and his possessions were auctioned; he left in 1658.','The inventory made for the bankruptcy allowed the museum to recreate the rooms as he knew them.'],
 lk:'This was the edge of the Jewish quarter, the neighbourhood whose faces appear in many of his works.'},
-{id:'esnoga',n:'Portuguese Synagogue',c:'faith',p:[52.3675,4.9050],a:'Mr. Visserplein 3',y:'Inaugurated 1675',by:'Elias Bouman',st:'Dutch Classicism',then:'Synagogue of the Sephardic community',now:'Active synagogue and museum',
+{id:'esnoga',fa:'classic',n:'Portuguese Synagogue',c:'faith',p:[52.3675,4.9050],a:'Mr. Visserplein 3',y:'Inaugurated 1675',by:'Elias Bouman',st:'Dutch Classicism',then:'Synagogue of the Sephardic community',now:'Active synagogue and museum',
 s:['Built by Jews whose families had fled persecution in Spain and Portugal, it was among the largest synagogues in the world when it opened. It survived the Second World War intact.','There is still no electricity: services are lit by around a thousand candles in brass chandeliers, and the floor is covered with fine sand.'],
 lk:'The huge plain brick volume was designed to echo descriptions of Solomon\'s Temple.'},
-{id:'schreierstoren',n:'Schreierstoren',c:'memory',p:[52.3775,4.9006],a:'Prins Hendrikkade 94',y:'c. 1487',by:'—',st:'Medieval defensive tower',then:'Part of the city walls',now:'Café',
+{id:'schreierstoren',fa:'medieval',n:'Schreierstoren',c:'memory',p:[52.3775,4.9006],a:'Prins Hendrikkade 94',y:'c. 1487',by:'—',st:'Medieval defensive tower',then:'Part of the city walls',now:'Café',
 s:['Legend says sailors\' wives wept ("schreien") here as ships departed. The name more likely comes from an old word for a sharp corner, since the tower sat on an angle of the wall.','In 1609 Henry Hudson sailed from Amsterdam for the Dutch East India Company and ended up exploring the river that now bears his name – setting the scene for New Amsterdam (New York).'],
 lk:'Find the Henry Hudson plaque on the wall.'},
-{id:'waag',n:'De Waag',c:'memory',p:[52.3727,4.9003],a:'Nieuwmarkt 4',y:'1488',by:'—',st:'Medieval gatehouse with towers',then:'St Anthony\'s Gate, then weigh house and guild halls',now:'Restaurant',
+{id:'waag',fa:'medieval',n:'De Waag',c:'memory',p:[52.3727,4.9003],a:'Nieuwmarkt 4',y:'1488',by:'—',st:'Medieval gatehouse with towers',then:'St Anthony\'s Gate, then weigh house and guild halls',now:'Restaurant',
 s:['Built as a city gate, it became a public weigh house in 1617 once the city had grown past it. Guilds met upstairs, including the surgeons\' guild, which held public dissections in its anatomy theatre from 1691.','The surgeons\' guild had earlier commissioned Rembrandt\'s "Anatomy Lesson of Dr Nicolaes Tulp" (1632). Public executions were once held on the square in front.'],
 lk:'Each tower has a separate entrance for a different guild – look for the guild names above the doors.'},
 {id:'houten-huis',fa:'wood',n:'Het Houten Huis, Begijnhof',c:'design',p:[52.3693,4.8898],a:'Begijnhof 34',y:'c. 1475',by:'—',st:'Late medieval timber house',then:'Home of a beguine',now:'Private residence',
 s:['One of only two wooden houses left in Amsterdam. Because of the fire risk, building in wood was eventually banned altogether in 1669.','The Begijnhof was home to the Beguines, unmarried Catholic women living as a religious community; the last one died in 1971. A hidden Catholic chapel faces the English Reformed Church across the courtyard.'],
 lk:'The courtyard is a quiet residential area – keep your voice down. Notice the dark, overhanging wooden gable.'},
-{id:'carre',n:'Royal Theatre Carré',c:'art',p:[52.3623,4.9042],a:'Amstel 115–125',y:'1887',by:'J.P.F. van Rossem & W.J. Vuyk',st:'Eclectic / Neo-Renaissance',then:'Permanent circus building of the Carré family',now:'Theatre for musicals, comedy and concerts',
+{id:'carre',fa:'revival',n:'Royal Theatre Carré',c:'art',p:[52.3623,4.9042],a:'Amstel 115–125',y:'1887',by:'J.P.F. van Rossem & W.J. Vuyk',st:'Eclectic / Neo-Renaissance',then:'Permanent circus building of the Carré family',now:'Theatre for musicals, comedy and concerts',
 s:['Oscar Carré\'s circus had performed in a wooden building here; the city demanded a stone one, which had to look grand enough to be a theatre in case the circus failed.','A circus is still held each Christmas season, a nod to its origins.'],
 lk:'Look for clowns and jesters among the façade decorations.'},
-{id:'hart',n:'H\'ART Museum (Amstelhof)',c:'art',p:[52.3653,4.9026],a:'Amstel 51',y:'1681–1683',by:'Hans Jansz. van Petersom (attrib.)',st:'Dutch Classicism',then:'Home for elderly women (until 2007)',now:'H\'ART Museum',
+{id:'hart',fa:'classic',n:'H\'ART Museum (Amstelhof)',c:'art',p:[52.3653,4.9026],a:'Amstel 51',y:'1681–1683',by:'Hans Jansz. van Petersom (attrib.)',st:'Dutch Classicism',then:'Home for elderly women (until 2007)',now:'H\'ART Museum',
 s:['For over 300 years the Amstelhof housed elderly women in the care of the Reformed Church diaconate.','From 2009 it was Hermitage Amsterdam, a satellite of the State Hermitage in St Petersburg. The museum cut ties after Russia\'s invasion of Ukraine in 2022 and relaunched as H\'ART Museum in 2023.'],
 lk:'The façade is about 100 metres long, unusually plain and symmetrical for the city.'},
-{id:'stopera',n:'Stopera',c:'design',p:[52.3675,4.9020],a:'Amstel 1',y:'1982–1986',by:'Wilhelm Holzbauer & Cees Dam',st:'Late Modernism',then:'Site of the Waterlooplein Jewish quarter',now:'City Hall and Dutch National Opera & Ballet',
+{id:'stopera',fa:'modern',n:'Stopera',c:'design',p:[52.3675,4.9020],a:'Amstel 1',y:'1982–1986',by:'Wilhelm Holzbauer & Cees Dam',st:'Late Modernism',then:'Site of the Waterlooplein Jewish quarter',now:'City Hall and Dutch National Opera & Ballet',
 s:['Combining the town hall ("stadhuis") and opera in one building was so controversial that protesters coined the name "Stop de Opera" – Stopera – and it stuck.','The building stands in the former heart of Jewish Amsterdam, whose population was almost entirely deported in the Second World War.'],
 lk:'In the passage between the two halls, find the NAP display: the reference level for heights in the Netherlands – and how high the sea would come.'},
-{id:'scheepvaarthuis',n:'Scheepvaarthuis',c:'design',p:[52.3741,4.9036],a:'Prins Hendrikkade 108',y:'1913–1916',by:'J.M. van der Mey with Michel de Klerk & Piet Kramer',st:'Amsterdam School (first major example)',then:'Offices of six shipping companies',now:'Grand Hotel Amrâth',
+{id:'scheepvaarthuis',fa:'amschool',n:'Scheepvaarthuis',c:'design',p:[52.3741,4.9036],a:'Prins Hendrikkade 108',y:'1913–1916',by:'J.M. van der Mey with Michel de Klerk & Piet Kramer',st:'Amsterdam School (first major example)',then:'Offices of six shipping companies',now:'Grand Hotel Amrâth',
 s:['Considered the first full Amsterdam School building: expressive brickwork, sculpture and wrought iron, all about the sea and trade.','It stands near the spot from which the first Dutch fleet left for the East Indies in 1595.'],
 lk:'The prow-like corner is covered in sculpted sea gods, ships and the ports of the world. Step into the lobby for stained glass and lamps.'},
-{id:'montelbaanstoren',n:'Montelbaanstoren',c:'memory',p:[52.3721,4.9061],a:'Oudeschans 2',y:'1516; spire 1606',by:'Spire by Hendrick de Keyser',st:'Medieval tower with Renaissance spire',then:'Defensive tower against Gelderland raiders',now:'Office of the water authority',
+{id:'montelbaanstoren',fa:'medieval',n:'Montelbaanstoren',c:'memory',p:[52.3721,4.9061],a:'Oudeschans 2',y:'1516; spire 1606',by:'Spire by Hendrick de Keyser',st:'Medieval tower with Renaissance spire',then:'Defensive tower against Gelderland raiders',now:'Office of the water authority',
 s:['Built to protect the shipyards outside the medieval walls. In 1606 the city added the decorative spire.','The tower began to lean soon after; in 1611 it was pulled upright with ropes, a celebrated feat at the time.'],
 lk:'Best seen from the bridge across the Oudeschans – one of Rembrandt\'s sketched views.'},
 {id:'bartolotti',fa:'step',n:'Bartolotti House',c:'design',p:[52.3745,4.8873],a:'Herengracht 170–172',y:'1617–1620',by:'Hendrick de Keyser',st:'Dutch Renaissance (Amsterdam Mannerism)',then:'Home of brewer-banker Willem van den Heuvel',now:'Headquarters of the Hendrick de Keyser Association',
@@ -278,62 +281,62 @@ lk:'Red brick with white stone bands, and the mottos "Religione et probitate" an
 {id:'hoofden',fa:'step',n:'House with the Heads',c:'design',p:[52.3768,4.8868],a:'Keizersgracht 123',y:'1622',by:'Attributed to Pieter de Keyser',st:'Dutch Renaissance',then:'Home of arms trader Louis De Geer; later the philosopher Comenius lived here',now:'Embassy of the Free Mind (Bibliotheca Philosophica Hermetica)',
 s:['Its six sculpted heads represent Classical gods: Apollo, Ceres, Mars, Minerva, Bacchus and Diana.','A local legend tells that a maid caught six burglars and beheaded them one by one, and the heads were put on the façade as a warning.'],
 lk:'Count the six heads between the windows on the façade.'},
-{id:'west-indisch',n:'West-Indisch Huis',c:'trade',p:[52.3800,4.8907],a:'Herenmarkt 99',y:'1617',by:'—',st:'Dutch Renaissance',then:'Meat hall, then HQ of the Dutch West India Company (1623–1647)',now:'Conference venue and the John Adams Institute',
+{id:'west-indisch',fa:'renaissance',n:'West-Indisch Huis',c:'trade',p:[52.3800,4.8907],a:'Herenmarkt 99',y:'1617',by:'—',st:'Dutch Renaissance',then:'Meat hall, then HQ of the Dutch West India Company (1623–1647)',now:'Conference venue and the John Adams Institute',
 s:['The West India Company ran Dutch colonies in the Americas and West Africa, including New Netherland, and was a major player in the Atlantic slave trade.','Decisions about New Amsterdam – today\'s New York – were taken by the company\'s directors here.'],
 lk:'In the courtyard stands a statue of Peter Stuyvesant, the last Dutch governor of New Amsterdam.'},
-{id:'oost-indisch',n:'Oost-Indisch Huis',c:'trade',p:[52.3711,4.8985],a:'Oude Hoogstraat 24',y:'1606',by:'Attributed to Hendrick de Keyser',st:'Dutch Renaissance',then:'Headquarters of the Dutch East India Company (VOC)',now:'University of Amsterdam',
+{id:'oost-indisch',fa:'renaissance',n:'Oost-Indisch Huis',c:'trade',p:[52.3711,4.8985],a:'Oude Hoogstraat 24',y:'1606',by:'Attributed to Hendrick de Keyser',st:'Dutch Renaissance',then:'Headquarters of the Dutch East India Company (VOC)',now:'University of Amsterdam',
 s:['The VOC, founded in 1602, was the world\'s first company to issue tradable shares. The Heeren XVII – its 17 directors – met here, alternating with Middelburg.','The company built huge wealth for the city through trade and colonial violence across Asia.'],
 lk:'Step through the gate into the courtyard to see the VOC monogram above the doorway.'},
-{id:'trippenhuis',n:'Trippenhuis',c:'trade',p:[52.3718,4.8998],a:'Kloveniersburgwal 29',y:'1660–1662',by:'Justus Vingboons',st:'Dutch Classicism',then:'Homes of the Trip brothers, arms dealers',now:'Royal Netherlands Academy of Arts and Sciences (KNAW)',
+{id:'trippenhuis',fa:'classic',n:'Trippenhuis',c:'trade',p:[52.3718,4.8998],a:'Kloveniersburgwal 29',y:'1660–1662',by:'Justus Vingboons',st:'Dutch Classicism',then:'Homes of the Trip brothers, arms dealers',now:'Royal Netherlands Academy of Arts and Sciences (KNAW)',
 s:['One grand façade hides two houses, one per brother – the middle windows are false. The Rijksmuseum was housed here before moving to its own building in 1885.','Across the canal at no. 26 stands the "Little Trippenhuis", about 2.4 m wide. Legend says the Trips\' coachman wished for a house as wide as his masters\' front door.'],
 lk:'The chimneys are shaped like mortars – a nod to the family\'s weapons trade.'},
-{id:'tuschinski',n:'Tuschinski Theatre',c:'art',p:[52.3666,4.8946],a:'Reguliersbreestraat 26–34',y:'1921',by:'Hijman Louis de Jong',st:'Art Deco with Amsterdam School and Jugendstil',then:'Luxury cinema of Abraham Tuschinski',now:'Pathé Tuschinski cinema',
+{id:'tuschinski',fa:'amschool',n:'Tuschinski Theatre',c:'art',p:[52.3666,4.8946],a:'Reguliersbreestraat 26–34',y:'1921',by:'Hijman Louis de Jong',st:'Art Deco with Amsterdam School and Jugendstil',then:'Luxury cinema of Abraham Tuschinski',now:'Pathé Tuschinski cinema',
 s:['Abraham Tuschinski, a Polish-Jewish immigrant, built his dream cinema on a slum alley. He was murdered in Auschwitz in 1942.','It is regularly named one of the most beautiful cinemas in the world, and still shows films daily.'],
 lk:'Two towers frame the entrance; go into the lobby for the carpets, lamps and painted ceilings.'},
 {id:'ons-lieve-heer',n:'Our Lord in the Attic',c:'faith',p:[52.3750,4.8998],a:'Oudezijds Voorburgwal 38–40',y:'Church fitted out 1663',by:'Commissioned by Jan Hartman',st:'Canal house with hidden church',then:'Clandestine Catholic church',now:'Museum Ons\' Lieve Heer op Solder',
 s:['After the Reformation of 1578 Catholic worship was not allowed in public. Merchant Jan Hartman built a full church across the attics of three houses – an open secret tolerated by the authorities.','It has been a museum since 1888, one of the oldest in the city.'],
 lk:'From the street there is nothing to see – which was exactly the point.'},
-{id:'sint-nicolaas',n:'Basilica of St Nicholas',c:'faith',p:[52.3765,4.9011],a:'Prins Hendrikkade 73',y:'1884–1887',by:'Adrianus Bleijs',st:'Neo-Baroque and Neo-Renaissance',then:'Catholic church',now:'Catholic basilica',
+{id:'sint-nicolaas',fa:'revival',n:'Basilica of St Nicholas',c:'faith',p:[52.3765,4.9011],a:'Prins Hendrikkade 73',y:'1884–1887',by:'Adrianus Bleijs',st:'Neo-Baroque and Neo-Renaissance',then:'Catholic church',now:'Catholic basilica',
 s:['Built once Catholics could worship openly again, it replaced several hidden churches such as Our Lord in the Attic.','St Nicholas is the patron saint of sailors and of Amsterdam – and the original Sinterklaas.'],
 lk:'Its twin towers and dome are among the first things you see leaving Centraal Station.'},
-{id:'magna-plaza',n:'Magna Plaza',c:'design',p:[52.3739,4.8903],a:'Nieuwezijds Voorburgwal 182',y:'1895–1899',by:'C.H. Peters',st:'Neo-Gothic',then:'Main post office',now:'Shopping centre',
+{id:'magna-plaza',fa:'revival',n:'Magna Plaza',c:'design',p:[52.3739,4.8903],a:'Nieuwezijds Voorburgwal 182',y:'1895–1899',by:'C.H. Peters',st:'Neo-Gothic',then:'Main post office',now:'Shopping centre',
 s:['The extravagant post office was mocked as "Perenburg" (pear castle) because of its pear-shaped turrets.','It was nearly demolished in the 1980s before being converted into a shopping centre.'],
 lk:'Count the pear-shaped turret tops along the roofline.'},
-{id:'amsterdam-museum',n:'Burgerweeshuis',c:'memory',p:[52.3699,4.8902],a:'Kalverstraat 92',y:'Convent; orphanage from 1580',by:'Later work by Hendrick de Keyser and Jacob van Campen',st:'Late Gothic and Renaissance',then:'St Lucy\'s convent, then the city orphanage (1580–1960)',now:'Amsterdam Museum (site under renovation in recent years – check before visiting)',
+{id:'amsterdam-museum',fa:'renaissance',n:'Burgerweeshuis',c:'memory',p:[52.3699,4.8902],a:'Kalverstraat 92',y:'Convent; orphanage from 1580',by:'Later work by Hendrick de Keyser and Jacob van Campen',st:'Late Gothic and Renaissance',then:'St Lucy\'s convent, then the city orphanage (1580–1960)',now:'Amsterdam Museum (site under renovation in recent years – check before visiting)',
 s:['For almost four centuries this was the city orphanage. Children wore uniforms in red and black, the colours of the city.','A covered gallery of civic guard portraits connected the street to the Begijnhof.'],
 lk:'Above the Kalverstraat gate, look for the carved verse and the orphans in red and black.'},
-{id:'felix-meritis',n:'Felix Meritis',c:'art',p:[52.3713,4.8846],a:'Keizersgracht 324',y:'1787–1788',by:'Jacob Otten Husly',st:'Neoclassicism',then:'Enlightenment society; later Communist Party headquarters',now:'Cultural centre',
+{id:'felix-meritis',fa:'classic',n:'Felix Meritis',c:'art',p:[52.3713,4.8846],a:'Keizersgracht 324',y:'1787–1788',by:'Jacob Otten Husly',st:'Neoclassicism',then:'Enlightenment society; later Communist Party headquarters',now:'Cultural centre',
 s:['The society "Felix Meritis" – "happy through merit" – promoted arts and science, with a concert hall, observatory and drawing studios.','After the Second World War it housed the Dutch Communist Party and its newspaper De Waarheid.'],
 lk:'The giant Corinthian columns make it one of the most temple-like façades on the canals.'},
-{id:'van-loon',n:'Museum Van Loon',c:'trade',p:[52.3636,4.8935],a:'Keizersgracht 672',y:'1672',by:'Adriaan Dortsman',st:'Dutch Classicism',then:'First tenant: painter Ferdinand Bol, Rembrandt\'s pupil',now:'House museum of the Van Loon family',
+{id:'van-loon',fa:'classic',n:'Museum Van Loon',c:'trade',p:[52.3636,4.8935],a:'Keizersgracht 672',y:'1672',by:'Adriaan Dortsman',st:'Dutch Classicism',then:'First tenant: painter Ferdinand Bol, Rembrandt\'s pupil',now:'House museum of the Van Loon family',
 s:['The Van Loon family bought the house in 1884. Willem van Loon was one of the founders of the VOC in 1602.','Behind it lies a formal garden and coach house – a rare chance to see how a canal-ring estate worked.'],
 lk:'The original coach house at the end of the garden is disguised as a little classical temple.'},
-{id:'de-bazel',n:'De Bazel',c:'trade',p:[52.3645,4.8918],a:'Vijzelstraat 32',y:'1919–1926',by:'K.P.C. de Bazel',st:'Art Deco with Amsterdam School influence',then:'Head office of the Netherlands Trading Society',now:'Amsterdam City Archives',
+{id:'de-bazel',fa:'amschool',n:'De Bazel',c:'trade',p:[52.3645,4.8918],a:'Vijzelstraat 32',y:'1919–1926',by:'K.P.C. de Bazel',st:'Art Deco with Amsterdam School influence',then:'Head office of the Netherlands Trading Society',now:'Amsterdam City Archives',
 s:['Designed as a monument to colonial trade, with geometric patterns rooted in de Bazel\'s interest in theosophy.','The city archives now keep centuries of Amsterdam\'s records here, and the vault rooms host exhibitions.'],
 lk:'Look at the striped brick-and-granite façade and the sculpture representing the continents.'},
-{id:'schouwburg',n:'Hollandsche Schouwburg',c:'memory',p:[52.3662,4.9087],a:'Plantage Middenlaan 24',y:'1892',by:'—',st:'Theatre façade',then:'Theatre; deportation centre 1942–43',now:'Memorial, part of the National Holocaust Museum',
+{id:'schouwburg',fa:'revival',n:'Hollandsche Schouwburg',c:'memory',p:[52.3662,4.9087],a:'Plantage Middenlaan 24',y:'1892',by:'—',st:'Theatre façade',then:'Theatre; deportation centre 1942–43',now:'Memorial, part of the National Holocaust Museum',
 s:['During the occupation the theatre became an assembly point from which tens of thousands of Jewish people were deported.','Across the street, staff at a crèche helped smuggle hundreds of children out to safety.'],
 lk:'Inside, a wall lists the family names of the Dutch Jewish victims.'},
-{id:'nemo',n:'NEMO Science Museum',c:'design',p:[52.3740,4.9124],a:'Oosterdok 2',y:'1997',by:'Renzo Piano',st:'Contemporary',then:'—',now:'Science museum',
+{id:'nemo',fa:'modern',n:'NEMO Science Museum',c:'design',p:[52.3740,4.9124],a:'Oosterdok 2',y:'1997',by:'Renzo Piano',st:'Contemporary',then:'—',now:'Science museum',
 s:['Built over the entrance of the IJ tunnel, the building rises from the water like the bow of a ship.','Its sloping roof is a public square with one of the best views over the old city.'],
 lk:'The green copper cladding is meant to weather and change colour over time.'},
-{id:'scheepvaartmuseum',n:'Het Scheepvaartmuseum',c:'trade',p:[52.3717,4.9152],a:'Kattenburgerplein 1',y:'1656',by:'Daniël Stalpaert',st:'Dutch Classicism',then:'\'s Lands Zeemagazijn – naval storehouse of the Admiralty',now:'National Maritime Museum',
+{id:'scheepvaartmuseum',fa:'classic',n:'Het Scheepvaartmuseum',c:'trade',p:[52.3717,4.9152],a:'Kattenburgerplein 1',y:'1656',by:'Daniël Stalpaert',st:'Dutch Classicism',then:'\'s Lands Zeemagazijn – naval storehouse of the Admiralty',now:'National Maritime Museum',
 s:['Built to store sails, ropes and weapons for the navy\'s fleet in the era of the Anglo-Dutch Wars.','The courtyard has a glass roof added in 2011, patterned after old navigation lines.'],
 lk:'Moored outside is a replica of the VOC ship Amsterdam, which sank on its first voyage in 1749.'},
-{id:'eye',n:'EYE Filmmuseum',c:'art',p:[52.3842,4.9009],a:'IJpromenade 1',y:'2012',by:'Delugan Meissl',st:'Contemporary',then:'—',now:'Film museum and cinema',
+{id:'eye',fa:'modern',n:'EYE Filmmuseum',c:'art',p:[52.3842,4.9009],a:'IJpromenade 1',y:'2012',by:'Delugan Meissl',st:'Contemporary',then:'—',now:'Film museum and cinema',
 s:['The angular white building across the IJ was designed to play with light and movement, like film itself.','It is reached by the free ferry from behind Centraal Station – a 3-minute crossing.'],
 lk:'From the station side, see how the shape changes as you move along the water.'},
 {id:'singel-7',n:'Singel 7',c:'design',p:[52.3784,4.8927],a:'Singel 7',y:'17th century',by:'—',st:'Canal house',then:'Residence',now:'Private residence',
 s:['Often called the narrowest house in Amsterdam: the front door is barely wider than a person.','In fact, what you see is the back of a wider house – but the illusion is irresistible.'],
 lk:'Compare its tiny frontage with the neighbours – the city once taxed houses by width.'},
-{id:'pinto',n:'Huis De Pinto',c:'trade',p:[52.3708,4.9004],a:'Sint Antoniesbreestraat 69',y:'Remodelled 1680',by:'—',st:'Italian-inspired Classicism',then:'Home of Sephardic merchant Isaac de Pinto',now:'Cultural venue',
+{id:'pinto',fa:'classic',n:'Huis De Pinto',c:'trade',p:[52.3708,4.9004],a:'Sint Antoniesbreestraat 69',y:'Remodelled 1680',by:'—',st:'Italian-inspired Classicism',then:'Home of Sephardic merchant Isaac de Pinto',now:'Cultural venue',
 s:['Isaac de Pinto, whose family had fled Portugal, gave the house a fashionable Italian-style front.','In the 1970s the area was being cleared for a metro line and road. Residents protested and saved it.'],
 lk:'Look up at the painted ceilings inside, with birds and cherubs.'},
 // ---- Jordaan (j:1) ----
-{id:'noorderkerk',j:1,n:'Noorderkerk',c:'faith',p:[52.3785,4.8866],a:'Noordermarkt 48',y:'1620–1623',by:'Hendrick de Keyser, completed by his son Pieter',st:'Dutch Renaissance, Greek-cross plan',then:'Protestant church for the working-class Jordaan',now:'Church and concert venue; markets on the square',
+{id:'noorderkerk',fa:'renaissance',j:1,n:'Noorderkerk',c:'faith',p:[52.3785,4.8866],a:'Noordermarkt 48',y:'1620–1623',by:'Hendrick de Keyser, completed by his son Pieter',st:'Dutch Renaissance, Greek-cross plan',then:'Protestant church for the working-class Jordaan',now:'Church and concert venue; markets on the square',
 s:['Built for the poor newcomers of the Jordaan, it was one of the first churches in Amsterdam designed entirely around the pulpit, with four equal arms so everyone could hear the sermon.','On the Noordermarkt outside, an open-air meeting on 24 February 1941 called Amsterdammers to the February Strike – the first mass protest in occupied Europe against the persecution of Jews.'],
 lk:'Look for the monument on the square commemorating the February Strike. Come on Monday morning for the flea market or Saturday for the farmers\' market.'},
-{id:'karthuizerhof',j:1,n:'Karthuizerhof',c:'memory',p:[52.3790,4.8838],a:'Karthuizersstraat 21–131',y:'1650',by:'Daniël Stalpaert',st:'Dutch Classicism',then:'Huiszitten-Weduwenhof – housing for poor widows',now:'Rental homes around a public courtyard',
+{id:'karthuizerhof',fa:'classic',j:1,n:'Karthuizerhof',c:'memory',p:[52.3790,4.8838],a:'Karthuizersstraat 21–131',y:'1650',by:'Daniël Stalpaert',st:'Dutch Classicism',then:'Huiszitten-Weduwenhof – housing for poor widows',now:'Rental homes around a public courtyard',
 s:['One of the largest hofjes in the city, built on land that once belonged to a Carthusian monastery, which was closed after the city became Protestant in 1578.','The city provided small homes here for widows who had no other support.'],
 lk:'Two old water pumps stand in the courtyard garden. Residents live here, so walk through quietly.'},
 {id:'claes-claesz',j:1,n:'Claes Claesz Hofje',c:'memory',p:[52.3768,4.8838],a:'1e Egelantiersdwarsstraat 3',y:'Founded 1616',by:'—',st:'Hofje of small 17th-century houses',then:'Almshouse founded by Mennonite cloth merchant Claes Claesz Anslo',now:'Student housing',
@@ -345,10 +348,10 @@ lk:'The entrance corridor is lined with blue-and-white Delft tiles. If the door 
 {id:'drie-hendricken',fa:'step',j:1,n:'De Drie Hendricken',c:'design',p:[52.3747,4.8824],a:'Bloemgracht 87–91',y:'1642',by:'—',st:'Stepped gables (Dutch Renaissance)',then:'Three merchant houses',now:'Homes, owned by the Hendrick de Keyser Association',
 s:['Three matching stepped-gable houses on what was once called the "Herengracht of the Jordaan", the poshest canal in the neighbourhood.','The Bloemgracht ("flower canal") was home to dyers and paint-makers in the 17th century.'],
 lk:'Find the three gable stones: a farmer (De Landman), a townsman (De Stedeman) and a sailor (De Seeman).'},
-{id:'rembrandt-rozengracht',j:1,n:'Rembrandt\'s last home',c:'art',p:[52.3734,4.8786],a:'Rozengracht 184',y:'Lived here 1660–1669',by:'—',st:'Original house replaced',then:'Rented home of Rembrandt after his bankruptcy',now:'Plaque on a later building',
+{id:'rembrandt-rozengracht',faNote:'The house Rembrandt knew has been replaced by a later building. Use the timeline below to date the front you see today.',j:1,n:'Rembrandt\'s last home',c:'art',p:[52.3734,4.8786],a:'Rozengracht 184',y:'Lived here 1660–1669',by:'—',st:'Original house replaced',then:'Rented home of Rembrandt after his bankruptcy',now:'Plaque on a later building',
 s:['After losing his grand house on the Jodenbreestraat, Rembrandt moved to this modest street in the Jordaan with Hendrickje Stoffels and his son Titus.','He painted some of his greatest late works here and died here in 1669, poor and largely forgotten. The Rozengracht itself was a canal until it was filled in in 1891.'],
 lk:'Look for the plaque with a portrait of Rembrandt on the façade.'},
-{id:'lindengracht',j:1,n:'Lindengracht – Eel Riot',c:'memory',p:[52.3800,4.8838],a:'Lindengracht',y:'Canal filled in 1895',by:'—',st:'Former canal, now a wide street',then:'Canal and working-class neighbourhood',now:'Street with the Saturday market',
+{id:'lindengracht',faNote:'A street rather than one building. Walk along it and try to match the gables you see with the styles on the timeline below.',j:1,n:'Lindengracht – Eel Riot',c:'memory',p:[52.3800,4.8838],a:'Lindengracht',y:'Canal filled in 1895',by:'—',st:'Former canal, now a wide street',then:'Canal and working-class neighbourhood',now:'Street with the Saturday market',
 s:['In July 1886 police tried to stop "palingtrekken", a cruel folk game in which people tried to pull a live eel off a rope strung over the canal. Residents fought back.','The Eel Riot (Palingoproer) escalated over two days; the army was called in and 26 people were killed.'],
 lk:'Look for the old gable stones along the street, and the Saturday market that now fills it.'},
 {id:'brouwersgracht',fa:'pointed',j:1,n:'Brouwersgracht warehouses',c:'trade',p:[52.3802,4.8890],a:'Brouwersgracht',y:'17th century',by:'—',st:'Canal warehouses',then:'Breweries and warehouses for goods from the VOC and Baltic trade',now:'Apartments and houseboats',
@@ -360,7 +363,7 @@ lk:'Look for the narrow façade and the terrace at canal level.'},
 {id:'papeneiland',fa:'step',j:1,n:'Café Papeneiland',c:'faith',p:[52.3803,4.8879],a:'Prinsengracht 2',y:'Building 1642',by:'—',st:'Canal house with step gable',then:'Café',now:'Brown café',
 s:['"Papists\' island" gets its name from a hidden Catholic church once nearby. Legend says a secret tunnel ran under the canal so worshippers could escape.','It is said to be one of the oldest cafés in Amsterdam still in use.'],
 lk:'Look at the Delft tiles and old stove inside, and the gable stone outside.'},
-{id:'woonbootmuseum',j:1,n:'Houseboat Museum',c:'design',p:[52.3707,4.8830],a:'Prinsengracht, opposite no. 296',y:'Boat built 1914',by:'—',st:'Converted cargo barge',then:'Freight barge "Hendrika Maria"',now:'Museum showing life on a houseboat',
+{id:'woonbootmuseum',faNote:'A houseboat has no façade – it is a converted cargo barge. Look across the water at the canal houses and compare their gables with the timeline below.',j:1,n:'Houseboat Museum',c:'design',p:[52.3707,4.8830],a:'Prinsengracht, opposite no. 296',y:'Boat built 1914',by:'—',st:'Converted cargo barge',then:'Freight barge "Hendrika Maria"',now:'Museum showing life on a houseboat',
 s:['Amsterdam has around 2,500 houseboats. Many began as cargo barges that became homes after the Second World War, when housing was scarce.','Step aboard to see how compact life on the water works.'],
 lk:'Compare the old barges with the modern box-shaped "arks" along the same canal.'},
 {id:'descartes',j:1,n:'Descartes\' house',c:'memory',p:[52.3750,4.8848],a:'Westermarkt 6',y:'Lived here 1634',by:'—',st:'Canal house',then:'Home of philosopher René Descartes',now:'Private building with plaque',
@@ -370,19 +373,19 @@ lk:'Look for the plaque on the façade, close to the Westerkerk.'},
 {id:'ooievaar',n:'House with the Stork',c:'memory',p:[52.3626,4.8962],a:'Reguliersgracht 92 (corner Prinsengracht)',y:'c. 1675',by:'—',st:'Canal-corner house; shopfront c. 1880',then:'Said to be a midwife\'s practice',now:'Private building; national monument',
 s:['A stork stands in a niche on the corner. Tradition says it advertised a 17th-century midwife working here – the stork that brings babies.','There is another theory: the stork may point to De Ooievaar, a liqueur distillery founded in 1883 nearby on the Driehoeksstraat, and an 1894 photo shows the stork above a pub. The original wooden bird has been replaced by a concrete copy.'],
 lk:'Find the stork in its niche on the corner, and the sundial gable stone on the Prinsengracht side.'},
-{id:'oudemanhuispoort',n:'Oudemanhuispoort',c:'memory',p:[52.3691,4.8961],a:'Oudemanhuispoort (Oudezijds Achterburgwal)',y:'1754 (gates and passage)',by:'—',st:'18th-century gateway and passage',then:'Old men\'s and women\'s home (Oudemannen- en Vrouwengasthuis)',now:'University of Amsterdam; second-hand book stalls in the passage',
+{id:'oudemanhuispoort',fa:'classic',n:'Oudemanhuispoort',c:'memory',p:[52.3691,4.8961],a:'Oudemanhuispoort (Oudezijds Achterburgwal)',y:'1754 (gates and passage)',by:'—',st:'18th-century gateway and passage',then:'Old men\'s and women\'s home (Oudemannen- en Vrouwengasthuis)',now:'University of Amsterdam; second-hand book stalls in the passage',
 s:['This covered passage led into the city\'s home for elderly men and women. The university moved in in the 19th century and still uses the buildings.','Book stalls line the passage today, one of Amsterdam\'s most atmospheric places to browse.'],
 lk:'Look up above the gate on the Oudezijds Achterburgwal: a pair of spectacles is carved into the stone – the symbol of old age.'},
-{id:'rasphuis',n:'Rasphuispoort',c:'memory',p:[52.3681,4.8907],a:'Heiligeweg 19',y:'Gate 1603',by:'Attributed to Hendrick de Keyser',st:'Dutch Renaissance gate',then:'Entrance to the Rasphuis, the men\'s house of correction (from 1596)',now:'Entrance to a shopping centre',
+{id:'rasphuis',fa:'renaissance',n:'Rasphuispoort',c:'memory',p:[52.3681,4.8907],a:'Heiligeweg 19',y:'Gate 1603',by:'Attributed to Hendrick de Keyser',st:'Dutch Renaissance gate',then:'Entrance to the Rasphuis, the men\'s house of correction (from 1596)',now:'Entrance to a shopping centre',
 s:['Inmates were made to rasp hard brazilwood into powder, which was sold to make red dye – hence "Rasphuis".','It was one of the first prisons in Europe built on the idea that hard work could reform criminals.'],
 lk:'The sculpture shows the maiden of Amsterdam above two chained prisoners, with wild animals pulling a cart – taming those everyone fears, as the Latin inscription says.'},
-{id:'spinhuis',n:'Spinhuis',c:'memory',p:[52.3713,4.8971],a:'Oudezijds Achterburgwal 46',y:'From 1597; gate 1607',by:'—',st:'Former convent buildings',then:'House of correction for women',now:'Offices',
+{id:'spinhuis',fa:'renaissance',n:'Spinhuis',c:'memory',p:[52.3713,4.8971],a:'Oudezijds Achterburgwal 46',y:'From 1597; gate 1607',by:'—',st:'Former convent buildings',then:'House of correction for women',now:'Offices',
 s:['Women convicted of begging, theft or prostitution were made to spin wool and sew. Visitors paid to come and watch them work.','It was set up in the former St Ursula convent, emptied after the city became Protestant.'],
 lk:'Above the gate, a verse by P.C. Hooft tells you not to be afraid: the punishment is meant to force you to do good, not to take revenge.'},
 {id:'stadsbank',n:'Stadsbank van Lening',c:'trade',p:[52.3707,4.8956],a:'Oudezijds Voorburgwal 300',y:'Pawn bank here since 1614',by:'—',st:'Old warehouse buildings',then:'Municipal pawnshop',now:'Still the municipal pawnshop',
 s:['Founded to protect the poor from loan sharks: people could pawn goods at a fair interest rate. It has done the same job for over 400 years.','The poet Joost van den Vondel worked here as a bookkeeper.'],
 lk:'Above the entrance, a verse by Vondel addresses the people coming in to pawn their belongings.'},
-{id:'agnietenkapel',n:'Agnietenkapel',c:'memory',p:[52.3698,4.8948],a:'Oudezijds Voorburgwal 231',y:'15th century',by:'—',st:'Gothic chapel',then:'Chapel of the St Agnes convent',now:'University of Amsterdam',
+{id:'agnietenkapel',fa:'gothic',n:'Agnietenkapel',c:'memory',p:[52.3698,4.8948],a:'Oudezijds Voorburgwal 231',y:'15th century',by:'—',st:'Gothic chapel',then:'Chapel of the St Agnes convent',now:'University of Amsterdam',
 s:['After the convent closed, the chapel became home to the Athenaeum Illustre in 1632 – the school that grew into the University of Amsterdam.','Its first professors, Vossius and Barlaeus, gave their opening lectures here.'],
 lk:'Notice the tall Gothic church windows behind the gate – a clue it was a chapel long before it was a lecture hall.'},
 // ---- façade-style examples (Canal Museum timeline) ----
@@ -425,7 +428,26 @@ const FAC=[
 {k:'cornice',n:'Cornice façade',d:'19th century – c. 1920',t:'Sober fronts with a straight cornice and no sculpture. Gables went out of fashion around 1790.',
  s:'<path d="M8 80V26h44v54"/><path d="M5 26h50M7 30h46" stroke-width="1.4"/>',ex:null}
 ];
-const facSvg=(f,cls)=>`<svg class="${cls||'fsvg'}" viewBox="0 0 60 84" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${f.s}${f.k==='wood'||f.k==='pointed'?'':WIN}</svg>`;
+
+// Other styles for public buildings (general architectural periods – not part of the Canal Museum's canal-house timeline)
+const PUB=[
+{k:'medieval',n:'Medieval towers & gates',d:'c. 1300–1550',t:'Thick brick walls, few small openings and round or square towers built for defence. Many got decorative spires later, once the walls were no longer needed.',
+ s:'<path d="M18 80V30h24v50"/><path d="M18 30v-6h5v6h4v-6h6v6h4v-6h5v6" stroke-width="1.6"/><path d="M26 80v-9a4 4 0 0 1 8 0v9M29 42v8M29 58v6" stroke-width="1.6"/>'},
+{k:'gothic',n:'Gothic',d:'c. 1300–1570',t:'Pointed arches, tall windows and steep roofs. Churches were built to reach upwards and fill with light.',
+ s:'<path d="M8 80V40L30 10l22 30v40"/><path d="M23 72V52l7-11 7 11v20M15 72V56l3-5 3 5v16M39 72V56l3-5 3 5v16" stroke-width="1.5"/>'},
+{k:'renaissance',n:'Dutch Renaissance',d:'c. 1590–1640',t:'Red brick striped with bands of white stone, lively outlines, and lots of ornament. Hendrick de Keyser defined the Amsterdam version.',
+ s:'<path d="M10 80V40h5v-7h5v-7h5v-7h4v-5h2v5h4v7h5v7h5v7h5v40"/><path d="M10 48h40M10 60h40M10 72h40M20 34h20" stroke-width="1.2"/>'},
+{k:'classic',n:'Classicism',d:'c. 1630–1800',t:'Calm, symmetrical fronts borrowed from ancient Rome: columns or flat pilasters, triangular pediments and often pale sandstone. Later Neoclassicism follows the same ideas.',
+ s:'<path d="M6 80V36h48v44"/><path d="M4 36L30 20l26 16" /><path d="M13 36v44M47 36v44M22 46h6v10h-6zM32 46h6v10h-6zM22 64h6v16h-6zM32 64h6v10h-6z" stroke-width="1.4"/>'},
+{k:'revival',n:'19th-century Revival',d:'c. 1850–1910',t:'Architects borrowed from the past – Gothic, Renaissance or Baroque – often mixed together, with towers, turrets and rich decoration. Pierre Cuypers is the master of this style in Amsterdam.',
+ s:'<path d="M6 80V32l5-9 5 9v48M44 80V32l5-9 5 9v48M16 80V44h28v36"/><path d="M24 80V66a6 6 0 0 1 12 0v14M20 52h20" stroke-width="1.4"/>'},
+{k:'amschool',n:'Rationalism & Amsterdam School',d:'c. 1900–1940',t:'Berlage stripped away borrowed ornament and let brick speak for itself. The Amsterdam School that followed made brick expressive: curves, sculpture and craft woven into the wall.',
+ s:'<path d="M8 80V38c8-12 36-12 44 0v42"/><path d="M16 80V40M24 80V34M30 80V32M36 80V34M44 80V40" stroke-width="1.2"/>'},
+{k:'modern',n:'Modern & contemporary',d:'1950 – today',t:'Concrete, steel and glass, and bold new shapes that make no attempt to look old.',
+ s:'<path d="M6 80V34l48-14v60"/><path d="M6 48l48-10M6 62l48-8M22 30v50M38 25v55" stroke-width="1.2"/>'}
+];
+const ALLF=[...FAC,...PUB];
+const facSvg=(f,cls)=>`<svg class="${cls||'fsvg'}" viewBox="0 0 60 84" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${f.s}${FAC.includes(f)&&f.k!=='wood'&&f.k!=='pointed'?WIN:''}</svg>`;
 
 // ---------- what it was built for, and the clues ----------
 const BF={
@@ -496,7 +518,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const arrow=deg=>`<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${deg}deg)"><path d="M12 2 5 20l7-4 7 4z"/></svg>`;
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
 
-$('#count').textContent=B.length+' buildings · map v7';
+$('#count').textContent=B.length+' buildings · map v8';
 
 // ---------- map ----------
 const dark=matchMedia('(prefers-color-scheme: dark)').matches;
@@ -777,16 +799,22 @@ $('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbi'
 
 // ---------- façade section + guide ----------
 function facSection(b){
-  const f=FAC.find(x=>x.k===b.fa);if(!f)return '';
-  return `<h3>Façade style</h3><div class="fac"><div class="facmain">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p></div></div>
-  <button class="facline" data-guide="${f.k}" aria-label="Open the façade style guide">${FAC.map(x=>`<span class="${x.k===f.k?'on':''}">${facSvg(x,'fmini')}</span>`).join('')}</button>
-  <div class="facfoot"><span>1200</span><span>Tap the timeline for all styles</span><span>1920</span></div></div>`;
+  const f=ALLF.find(x=>x.k===b.fa);
+  const set=f&&PUB.includes(f)?PUB:FAC,ends=set===PUB?['1300','today']:['1200','1920'];
+  const line=`<button class="facline" data-guide="${f?f.k:''}" aria-label="Open the façade style guide">${set.map(x=>`<span class="${f&&x.k===f.k?'on':''}">${facSvg(x,'fmini')}</span>`).join('')}</button>
+  <div class="facfoot"><span>${ends[0]}</span><span>Tap the timeline for all styles</span><span>${ends[1]}</span></div>`;
+  if(!f){
+    const note=b.faNote||'This guide doesn\'t record which gable type this front has. Compare it with the styles on the timeline below and see which one matches.';
+    return `<h3>Façade style</h3><div class="fac"><div class="facmain"><div><b>Which style is it?</b><p>${esc(note)}</p></div></div>${line}</div>`;
+  }
+  return `<h3>Façade style</h3><div class="fac"><div class="facmain">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p></div></div>${line}</div>`;
 }
 function openGuide(k){
-  $('#guideRows').innerHTML=FAC.map(f=>{const ex=f.ex&&B.find(b=>b.id===f.ex);
-    return `<li id="g-${f.k}" class="${f.k===k?'on':''}">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p>${ex?`<button data-id="${ex.id}">Example: ${esc(ex.n)}</button>`:''}</div></li>`}).join('');
+  const row=f=>{const ex=f.ex?B.find(b=>b.id===f.ex):null;const more=B.filter(b=>b.fa===f.k&&(!ex||b.id!==ex.id)).slice(0,4);
+    return `<li id="g-${f.k}" class="${f.k===k?'on':''}">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p><div class="gex">${[ex,...more].filter(Boolean).map(x=>`<button data-id="${x.id}">${esc(x.n)}</button>`).join('')}</div></div></li>`};
+  $('#guideRows').innerHTML=`<li class="gh">Canal-house fronts <small>styles and dates after the Amsterdam Canal Museum</small></li>${FAC.map(row).join('')}<li class="gh">Churches, towers & public buildings <small>broad architectural periods</small></li>${PUB.map(row).join('')}`;
   $('#guide').classList.add('open');$('#guide').setAttribute('aria-hidden','false');
-  if(k){const el=document.getElementById('g-'+k);el&&el.scrollIntoView({block:'center'})}
+  const sc=$('#guide .scroller'),el=k&&document.getElementById('g-'+k);sc.scrollTop=el?Math.max(0,el.offsetTop-sc.clientHeight/4):0;
 }
 $('#guideRows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){closeSheet('#guide');openInfo(b.dataset.id)}});
 $('#btnGuide').addEventListener('click',()=>openGuide(null));
