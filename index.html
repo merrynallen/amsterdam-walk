@@ -87,6 +87,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <header id="top">
   <div id="brand"><h1>Amsterdam walk</h1><p id="count">Notable buildings of the centre</p></div>
   <span class="sp"></span>
+  <button class="fab" id="btnGuide" aria-label="Guide to façade styles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V11h2V8h2V5h2V3h2v2h2v3h2v3h2v10z"/><path d="M10 21v-4h4v4"/></svg></button>
   <button class="fab" id="btnList" aria-label="List of all buildings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
   <button class="fab" id="btnFollow" aria-label="Keep map centred on me" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </header>
@@ -174,6 +175,33 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="scroller"><ul id="rows"></ul></div>
 </section>
 
+<style>
+#info .fac{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+#info .facmain{display:flex;gap:14px;align-items:flex-start}
+#info .facmain b,#guide b{display:block;font-weight:600;font-size:16px}
+#info .facmain small,#guide li small{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
+#info .facmain p,#guide li p{font-size:15px;margin:0;line-height:1.5}
+.fbig{width:56px;height:78px;flex:none;color:var(--ink)}
+#info .facline{display:flex;width:100%;justify-content:space-between;gap:2px;border:0;border-top:1px solid var(--line);background:none;padding:12px 0 2px;margin-top:12px}
+#info .facline span{flex:1;display:grid;place-items:center;color:var(--mute);opacity:.45;border-radius:6px;padding:4px 0}
+#info .facline span.on{opacity:1;color:var(--ink);background:var(--bg)}
+.fmini{width:22px;height:31px}
+#info .facfoot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:2px}
+#guide .head{padding:14px 16px 4px}
+#guide h2{font-size:22px;font-weight:600}
+#guide .head p{color:var(--mute);font-size:14px;margin:4px 0 0}
+#guideRows{list-style:none;margin:0;padding:6px 16px}
+#guideRows li{display:flex;gap:16px;padding:16px 4px;border-bottom:1px solid var(--line);border-radius:8px}
+#guideRows li.on{background:var(--card)}
+#guideRows button{margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;font-size:14px}
+</style>
+<section class="sheet" id="guide" aria-label="Façade styles" aria-hidden="true">
+  <div class="grab"></div>
+  <button class="x" data-close aria-label="Close" style="background:var(--card);color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="head"><h2>Façade styles</h2><p>How Amsterdam fronts changed over the centuries, oldest first. Styles and dates follow the Amsterdam Canal Museum.</p></div>
+  <div class="scroller"><ul id="guideRows"></ul></div>
+</section>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -226,8 +254,8 @@ lk:'Find the Henry Hudson plaque on the wall.'},
 {id:'waag',n:'De Waag',c:'memory',p:[52.3727,4.9003],a:'Nieuwmarkt 4',y:'1488',by:'—',st:'Medieval gatehouse with towers',then:'St Anthony\'s Gate, then weigh house and guild halls',now:'Restaurant',
 s:['Built as a city gate, it became a public weigh house in 1617 once the city had grown past it. Guilds met upstairs, including the surgeons\' guild, which held public dissections in its anatomy theatre from 1691.','The surgeons\' guild had earlier commissioned Rembrandt\'s "Anatomy Lesson of Dr Nicolaes Tulp" (1632). Public executions were once held on the square in front.'],
 lk:'Each tower has a separate entrance for a different guild – look for the guild names above the doors.'},
-{id:'houten-huis',n:'Het Houten Huis, Begijnhof',c:'design',p:[52.3693,4.8898],a:'Begijnhof 34',y:'c. 1528',by:'—',st:'Late medieval timber house',then:'Home of a beguine',now:'Private residence',
-s:['One of only two wooden-fronted houses left in central Amsterdam: new timber houses were banned in the 16th century after devastating fires.','The Begijnhof was home to the Beguines, unmarried Catholic women living as a religious community; the last one died in 1971. A hidden Catholic chapel faces the English Reformed Church across the courtyard.'],
+{id:'houten-huis',fa:'wood',n:'Het Houten Huis, Begijnhof',c:'design',p:[52.3693,4.8898],a:'Begijnhof 34',y:'c. 1475',by:'—',st:'Late medieval timber house',then:'Home of a beguine',now:'Private residence',
+s:['One of only two wooden houses left in Amsterdam. Because of the fire risk, building in wood was eventually banned altogether in 1669.','The Begijnhof was home to the Beguines, unmarried Catholic women living as a religious community; the last one died in 1971. A hidden Catholic chapel faces the English Reformed Church across the courtyard.'],
 lk:'The courtyard is a quiet residential area – keep your voice down. Notice the dark, overhanging wooden gable.'},
 {id:'carre',n:'Royal Theatre Carré',c:'art',p:[52.3623,4.9042],a:'Amstel 115–125',y:'1887',by:'J.P.F. van Rossem & W.J. Vuyk',st:'Eclectic / Neo-Renaissance',then:'Permanent circus building of the Carré family',now:'Theatre for musicals, comedy and concerts',
 s:['Oscar Carré\'s circus had performed in a wooden building here; the city demanded a stone one, which had to look grand enough to be a theatre in case the circus failed.','A circus is still held each Christmas season, a nod to its origins.'],
@@ -244,10 +272,10 @@ lk:'The prow-like corner is covered in sculpted sea gods, ships and the ports of
 {id:'montelbaanstoren',n:'Montelbaanstoren',c:'memory',p:[52.3721,4.9061],a:'Oudeschans 2',y:'1516; spire 1606',by:'Spire by Hendrick de Keyser',st:'Medieval tower with Renaissance spire',then:'Defensive tower against Gelderland raiders',now:'Office of the water authority',
 s:['Built to protect the shipyards outside the medieval walls. In 1606 the city added the decorative spire.','The tower began to lean soon after; in 1611 it was pulled upright with ropes, a celebrated feat at the time.'],
 lk:'Best seen from the bridge across the Oudeschans – one of Rembrandt\'s sketched views.'},
-{id:'bartolotti',n:'Bartolotti House',c:'design',p:[52.3745,4.8873],a:'Herengracht 170–172',y:'1617–1620',by:'Hendrick de Keyser',st:'Dutch Renaissance (Amsterdam Mannerism)',then:'Home of brewer-banker Willem van den Heuvel',now:'Headquarters of the Hendrick de Keyser Association',
+{id:'bartolotti',fa:'step',n:'Bartolotti House',c:'design',p:[52.3745,4.8873],a:'Herengracht 170–172',y:'1617–1620',by:'Hendrick de Keyser',st:'Dutch Renaissance (Amsterdam Mannerism)',then:'Home of brewer-banker Willem van den Heuvel',now:'Headquarters of the Hendrick de Keyser Association',
 s:['Van den Heuvel inherited a fortune from an Italian uncle on the condition that he take the name Bartolotti, which he did.','The façade bends to follow the curve of the canal – a rare sight among the ruler-straight canal fronts.'],
 lk:'Red brick with white stone bands, and the mottos "Religione et probitate" and "Ingenio et assiduitate" (by religion and honesty, by ingenuity and diligence).'},
-{id:'hoofden',n:'House with the Heads',c:'design',p:[52.3768,4.8868],a:'Keizersgracht 123',y:'1622',by:'Attributed to Pieter de Keyser',st:'Dutch Renaissance',then:'Home of arms trader Louis De Geer; later the philosopher Comenius lived here',now:'Embassy of the Free Mind (Bibliotheca Philosophica Hermetica)',
+{id:'hoofden',fa:'step',n:'House with the Heads',c:'design',p:[52.3768,4.8868],a:'Keizersgracht 123',y:'1622',by:'Attributed to Pieter de Keyser',st:'Dutch Renaissance',then:'Home of arms trader Louis De Geer; later the philosopher Comenius lived here',now:'Embassy of the Free Mind (Bibliotheca Philosophica Hermetica)',
 s:['Its six sculpted heads represent Classical gods: Apollo, Ceres, Mars, Minerva, Bacchus and Diana.','A local legend tells that a maid caught six burglars and beheaded them one by one, and the heads were put on the façade as a warning.'],
 lk:'Count the six heads between the windows on the façade.'},
 {id:'west-indisch',n:'West-Indisch Huis',c:'trade',p:[52.3800,4.8907],a:'Herenmarkt 99',y:'1617',by:'—',st:'Dutch Renaissance',then:'Meat hall, then HQ of the Dutch West India Company (1623–1647)',now:'Conference venue and the John Adams Institute',
@@ -314,7 +342,7 @@ lk:'Look for the gable stones and the narrow passages linking the courtyards. Ke
 {id:'sint-andries',j:1,n:'Sint Andrieshofje',c:'faith',p:[52.3765,4.8824],a:'Egelantiersgracht 107–145',y:'1614–1617',by:'—',st:'Hofje',then:'Catholic almshouse for elderly women, funded by Jan Gerritsz Ruysch',now:'Residential courtyard',
 s:['One of the oldest surviving hofjes in Amsterdam. It was founded for Catholic women at a time when Catholics could not worship in public.','The tiny garden is still one of the quietest spots in the Jordaan.'],
 lk:'The entrance corridor is lined with blue-and-white Delft tiles. If the door is open, step in quietly.'},
-{id:'drie-hendricken',j:1,n:'De Drie Hendricken',c:'design',p:[52.3747,4.8824],a:'Bloemgracht 87–91',y:'1642',by:'—',st:'Stepped gables (Dutch Renaissance)',then:'Three merchant houses',now:'Homes, owned by the Hendrick de Keyser Association',
+{id:'drie-hendricken',fa:'step',j:1,n:'De Drie Hendricken',c:'design',p:[52.3747,4.8824],a:'Bloemgracht 87–91',y:'1642',by:'—',st:'Stepped gables (Dutch Renaissance)',then:'Three merchant houses',now:'Homes, owned by the Hendrick de Keyser Association',
 s:['Three matching stepped-gable houses on what was once called the "Herengracht of the Jordaan", the poshest canal in the neighbourhood.','The Bloemgracht ("flower canal") was home to dyers and paint-makers in the 17th century.'],
 lk:'Find the three gable stones: a farmer (De Landman), a townsman (De Stedeman) and a sailor (De Seeman).'},
 {id:'rembrandt-rozengracht',j:1,n:'Rembrandt\'s last home',c:'art',p:[52.3734,4.8786],a:'Rozengracht 184',y:'Lived here 1660–1669',by:'—',st:'Original house replaced',then:'Rented home of Rembrandt after his bankruptcy',now:'Plaque on a later building',
@@ -323,13 +351,13 @@ lk:'Look for the plaque with a portrait of Rembrandt on the façade.'},
 {id:'lindengracht',j:1,n:'Lindengracht – Eel Riot',c:'memory',p:[52.3800,4.8838],a:'Lindengracht',y:'Canal filled in 1895',by:'—',st:'Former canal, now a wide street',then:'Canal and working-class neighbourhood',now:'Street with the Saturday market',
 s:['In July 1886 police tried to stop "palingtrekken", a cruel folk game in which people tried to pull a live eel off a rope strung over the canal. Residents fought back.','The Eel Riot (Palingoproer) escalated over two days; the army was called in and 26 people were killed.'],
 lk:'Look for the old gable stones along the street, and the Saturday market that now fills it.'},
-{id:'brouwersgracht',j:1,n:'Brouwersgracht warehouses',c:'trade',p:[52.3802,4.8890],a:'Brouwersgracht',y:'17th century',by:'—',st:'Canal warehouses',then:'Breweries and warehouses for goods from the VOC and Baltic trade',now:'Apartments and houseboats',
+{id:'brouwersgracht',fa:'pointed',j:1,n:'Brouwersgracht warehouses',c:'trade',p:[52.3802,4.8890],a:'Brouwersgracht',y:'17th century',by:'—',st:'Canal warehouses',then:'Breweries and warehouses for goods from the VOC and Baltic trade',now:'Apartments and houseboats',
 s:['The "brewers\' canal" was named after the breweries that lined it. Warehouses stored grain, spices, coffee and other goods.','Often called one of the most beautiful canals in Amsterdam, it marks the northern edge of the Jordaan.'],
 lk:'Notice the hoist beams at the top and the large wooden shutters where cargo was swung in from boats.'},
 {id:'smalle',j:1,n:'Café \'t Smalle',c:'trade',p:[52.3762,4.8854],a:'Egelantiersgracht 12',y:'1780',by:'—',st:'Canal-side café',then:'Jenever distillery and tasting room of Pieter Hoppe',now:'Brown café with a canal terrace',
 s:['Pieter Hoppe opened a distillery and tasting room here in 1780; his Hoppe jenever became a well-known Amsterdam brand.','Today it is one of the most photographed brown cafés in the city, with a small terrace right on the water.'],
 lk:'Look for the narrow façade and the terrace at canal level.'},
-{id:'papeneiland',j:1,n:'Café Papeneiland',c:'faith',p:[52.3803,4.8879],a:'Prinsengracht 2',y:'Building 1642',by:'—',st:'Canal house with step gable',then:'Café',now:'Brown café',
+{id:'papeneiland',fa:'step',j:1,n:'Café Papeneiland',c:'faith',p:[52.3803,4.8879],a:'Prinsengracht 2',y:'Building 1642',by:'—',st:'Canal house with step gable',then:'Café',now:'Brown café',
 s:['"Papists\' island" gets its name from a hidden Catholic church once nearby. Legend says a secret tunnel ran under the canal so worshippers could escape.','It is said to be one of the oldest cafés in Amsterdam still in use.'],
 lk:'Look at the Delft tiles and old stove inside, and the gable stone outside.'},
 {id:'woonbootmuseum',j:1,n:'Houseboat Museum',c:'design',p:[52.3707,4.8830],a:'Prinsengracht, opposite no. 296',y:'Boat built 1914',by:'—',st:'Converted cargo barge',then:'Freight barge "Hendrika Maria"',now:'Museum showing life on a houseboat',
@@ -356,9 +384,48 @@ s:['Founded to protect the poor from loan sharks: people could pawn goods at a f
 lk:'Above the entrance, a verse by Vondel addresses the people coming in to pawn their belongings.'},
 {id:'agnietenkapel',n:'Agnietenkapel',c:'memory',p:[52.3698,4.8948],a:'Oudezijds Voorburgwal 231',y:'15th century',by:'—',st:'Gothic chapel',then:'Chapel of the St Agnes convent',now:'University of Amsterdam',
 s:['After the convent closed, the chapel became home to the Athenaeum Illustre in 1632 – the school that grew into the University of Amsterdam.','Its first professors, Vossius and Barlaeus, gave their opening lectures here.'],
-lk:'Notice the tall Gothic church windows behind the gate – a clue it was a chapel long before it was a lecture hall.'}
+lk:'Notice the tall Gothic church windows behind the gate – a clue it was a chapel long before it was a lecture hall.'},
+// ---- façade-style examples (Canal Museum timeline) ----
+{id:'singel-423',n:'Singel 423',c:'design',fa:'scroll',p:[52.3687,4.8889],a:'Singel 423',y:'1606',by:'—',st:'Scroll ornaments – early Dutch Renaissance',then:'',now:'',
+s:['A showpiece of the scroll-ornament style, the earliest decorated brick gables of the Dutch Renaissance.','Instead of a hard outline, the gable is softened with curling S-shapes and topped with stone spheres.'],
+lk:'Find the round S-shaped scrolls, the curved relieving arches above the windows and the six decorative spheres on top.'},
+{id:'ozv-14',n:'Oudezijds Voorburgwal 14',c:'design',fa:'step',p:[52.3757,4.8987],a:'Oudezijds Voorburgwal 14',y:'17th century',by:'—',st:'Step gable',then:'',now:'',
+s:['A classic step gable, the most typical Amsterdam front of the early 17th century.','The steps climb like a staircase to the top of the gable, often beginning right at the first floor.'],
+lk:'Count the steps on each side, and notice where they start.'},
+{id:'zandhoek-10',n:'Zandhoek 10',c:'design',fa:'pointed',p:[52.3886,4.8889],a:'Zandhoek 10 (Realeneiland)',y:'17th–18th century',by:'—',st:'Pointed (spout) gable',then:'',now:'',
+s:['Pointed gables were built mainly for warehouses. This is a rare example on a house.','Zandhoek sits on the quiet Western Islands, a short walk north-west of the centre.'],
+lk:'Look for the semicircular window openings, often closed with shutters – a warehouse habit.'},
+{id:'herengracht-168',n:'Herengracht 168',c:'design',fa:'neck',p:[52.3742,4.8871],a:'Herengracht 168',y:'17th century',by:'Philips Vingboons',st:'Neck gable – the first in Amsterdam',then:'',now:'',
+s:['Philips Vingboons designed the first neck gable here, starting a fashion that lasted more than a century.','It stands right next to the Bartolotti House, so you can compare a step gable and a neck gable side by side.'],
+lk:'Two right angles form the "neck" at the top; look for carved fruit or flowers in the corners.'},
+{id:'nh-99',n:'Nieuwe Herengracht 99',c:'design',fa:'raised',p:[52.3662,4.9052],a:'Nieuwe Herengracht 99',y:'18th century',by:'—',st:'Raised cornice',then:'',now:'',
+s:['By the 18th century, fashionable houses had a straight cornice instead of a gable.','The middle of the cornice is raised to hold the hatch for the hoist beam, and was often richly decorated.'],
+lk:'Look at the raised centre of the cornice and the hatch for the hoisting beam.'}
 ];
 
+
+
+// ---------- façade styles (classification and dates after the Amsterdam Canal Museum) ----------
+const WIN='<g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="17" y="52" width="8" height="10"/><rect x="35" y="52" width="8" height="10"/><rect x="17" y="66" width="8" height="12"/><rect x="35" y="66" width="8" height="12"/></g>';
+const FAC=[
+{k:'wood',n:'Wooden house',d:'c. 1200–1550',t:'Timber fronts with a pointed gable that leans out over the street. Fire risk led to a ban on building in wood; only two survive, one in the Begijnhof.',
+ s:'<path d="M10 80V36L30 8 50 36V80" /><path d="M14 36h32M18 30h24M22 24h16" stroke-width="1.2"/>',ex:'houten-huis'},
+{k:'scroll',n:'Scroll ornaments',d:'c. 1570–1600',t:'Early Dutch Renaissance: curling S-shaped scrolls soften the edges of the gable, with curved relieving arches over the windows and stone spheres on top.',
+ s:'<path d="M10 80V42c4 0 6-3 6-6h4v-8c3 0 4-2 4-4h3v-8h6v8h3c0 2 1 4 4 4v8h4c0 3 2 6 6 6v38"/><circle cx="12" cy="40" r="2"/><circle cx="48" cy="40" r="2"/><circle cx="30" cy="12" r="2"/>',ex:'singel-423'},
+{k:'step',n:'Step gable',d:'c. 1600–1665',t:'The gable climbs in steps like a staircase, often starting at first-floor level. The classic Golden Age front.',
+ s:'<path d="M10 80V40h5v-7h5v-7h5v-7h4v-5h2v5h4v7h5v7h5v7h5v40"/>',ex:'ozv-14'},
+{k:'pointed',n:'Pointed gable',d:'c. 1620–1720',t:'A simple pointed top, used mainly for warehouses, with semicircular window openings that were often shuttered.',
+ s:'<path d="M10 80V34l8-4 12-22 12 22 8 4v46"/><path d="M25 30a5 5 0 0 1 10 0v6H25z" stroke-width="1.4"/>',ex:'zandhoek-10'},
+{k:'neck',n:'Neck gable',d:'c. 1640–1770',t:'Two right angles form a raised "neck", with carved fruit or flowers in the corners. The first was designed by Philips Vingboons.',
+ s:'<path d="M10 80V40h10V16h20v24h10v40"/><path d="M14 40c0-5 3-8 6-8M46 40c0-5-3-8-6-8M24 16c0-3 3-5 6-6 3 1 6 3 6 6" stroke-width="1.3"/>',ex:'herengracht-168'},
+{k:'bell',n:'Bell gable',d:'c. 1660–1790',t:'Like a neck gable, but with rounded shoulders shaped like a bell. The 17th-century versions are usually lower.',
+ s:'<path d="M10 80V40c6 0 10-4 10-12 0-10 4-16 10-16s10 6 10 16c0 8 4 12 10 12v40"/>',ex:null},
+{k:'raised',n:'Raised cornice',d:'18th century',t:'A straight cornice instead of a gable, with a raised middle section holding the hatch for the hoist beam. Often richly decorated.',
+ s:'<path d="M8 80V32h14v-10h16v10h14v48"/><path d="M6 32h48M26 22v-4h8v4" stroke-width="1.4"/><rect x="26" y="25" width="8" height="5" stroke-width="1.2"/>',ex:'nh-99'},
+{k:'cornice',n:'Cornice façade',d:'19th century – c. 1920',t:'Sober fronts with a straight cornice and no sculpture. Gables went out of fashion around 1790.',
+ s:'<path d="M8 80V26h44v54"/><path d="M5 26h50M7 30h46" stroke-width="1.4"/>',ex:null}
+];
+const facSvg=(f,cls)=>`<svg class="${cls||'fsvg'}" viewBox="0 0 60 84" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${f.s}${f.k==='wood'||f.k==='pointed'?'':WIN}</svg>`;
 
 // ---------- what it was built for, and the clues ----------
 const BF={
@@ -413,6 +480,7 @@ oudemanhuispoort:{u:'The gateway to the city\'s home for elderly men and women.'
 rasphuis:{u:'The gate of the men\'s house of correction, where inmates rasped wood for dye.',cl:['Chained prisoners and tamed wild animals in the sculpture above the gate.']},
 spinhuis:{u:'The women\'s house of correction, where inmates spun wool.',cl:['The verse by Hooft above the gate speaks directly to the punished.']},
 stadsbank:{u:'The municipal pawnshop – still doing the same job.',cl:['Vondel\'s verse above the entrance speaks to people coming in to pawn their belongings.']},
+'singel-423':{u:'A merchant-era canal-side building, kept as one of the best examples of the scroll-ornament style.'},
 agnietenkapel:{u:'The chapel of a convent, then the first home of Amsterdam\'s university.',cl:['Tall Gothic church windows behind the gate.']}
 };
 
@@ -428,7 +496,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const arrow=deg=>`<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${deg}deg)"><path d="M12 2 5 20l7-4 7 4z"/></svg>`;
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
 
-$('#count').textContent=B.length+' notable buildings · tap a dot · map v6';
+$('#count').textContent=B.length+' buildings · map v7';
 
 // ---------- map ----------
 const dark=matchMedia('(prefers-color-scheme: dark)').matches;
@@ -532,13 +600,8 @@ function openInfo(id,fromHash){
    <div class="hero"><div class="cat">${esc(cat.l)}${b.j?' · Jordaan':''}</div><h2>${esc(b.n)}</h2><div class="addr">${esc(b.a)}</div>
      <div class="rel" id="rel"></div></div>
    <div class="body">
-     <div class="facts">
-       <div><small>Built</small><span>${esc(b.y)}</span></div>
-       <div><small>Architect</small><span>${esc(b.by)}</span></div>
-       <div><small>Style</small><span>${esc(b.st)}</span></div>
-       <div><small>Originally</small><span>${esc(b.then)}</span></div>
-       <div style="grid-column:1/-1"><small>Today</small><span>${esc(b.now)}</span></div>
-     </div>
+     <div class="facts">${[['Built',b.y],['Architect',b.by],['Style',b.st],['Originally',b.then],['Today',b.now]].filter(f=>f[1]).map((f,i,a)=>`<div${i===a.length-1&&a.length%2?' style="grid-column:1/-1"':''}><small>${f[0]}</small><span>${esc(f[1])}</span></div>`).join('')}</div>
+     ${facSection(b)}
      ${BF[b.id]?`<h3>Built for</h3><p>${esc(BF[b.id].u)}</p>${BF[b.id].cl?`<h3>Clues to its original use</h3><ul class="clues">${BF[b.id].cl.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`:''}
      <h3>The story</h3>${b.s.map(t=>`<p>${esc(t)}</p>`).join('')}
      <h3>Look for</h3><p class="look">${esc(b.lk)}</p>
@@ -566,6 +629,7 @@ function updateRel(){
   el.innerHTML=`${arrow(rot)}<span>${fmt(dist(me,b.p))} · ${esc(relWord(b))}</span>`;
 }
 $('#infoBody').addEventListener('click',e=>{
+  const gd=e.target.closest('[data-guide]');if(gd){openGuide(gd.dataset.guide);return}
   const g=e.target.closest('[data-go]');if(g){openInfo(g.dataset.go);return}
   const m=e.target.closest('[data-map]');if(m){const b=B.find(x=>x.id===m.dataset.map);closeInfo();follow=false;setFollow();map.setView(b.p,18)}
 });
@@ -574,9 +638,9 @@ function closeInfo(){
   closeSheet('#info');openId=null;
   if(location.hash){if(pushed){pushed=false;history.back()}else history.replaceState(null,'',location.pathname+location.search)}
 }
-document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',()=>{x.closest('.sheet').id==='info'?closeInfo():closeSheet('#list')}));
+document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',()=>{{const id=x.closest('.sheet').id;id==='info'?closeInfo():closeSheet('#'+id)}}));
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&B.some(b=>b.id===id))openInfo(id,true);else{pushed=false;closeSheet('#info');openId=null}});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)closeLb();else if(openId)closeInfo();else closeSheet('#list')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)closeLb();else if(openId)closeInfo();else{closeSheet('#list');closeSheet('#guide')}}});
 
 
 // ---------- photos (live from Wikipedia / Wikimedia Commons) ----------
@@ -637,7 +701,12 @@ oudemanhuispoort:[['Oudemanhuispoort bril','The spectacles above the gate'],['Ou
 rasphuis:[['Rasphuispoort Heiligeweg','The Rasphuis gate sculpture']],
 spinhuis:[['Spinhuis Oudezijds Achterburgwal poort','The Spinhuis gate and verse']],
 stadsbank:[['Stadsbank van Lening Oudezijds Voorburgwal','The pawn bank entrance']],
-agnietenkapel:[['Agnietenkapel Amsterdam','The chapel and its windows']]
+agnietenkapel:[['Agnietenkapel Amsterdam','The chapel and its windows']],
+'singel-423':[['Singel 423 Amsterdam','The scroll-ornament gable']],
+'ozv-14':[['Oudezijds Voorburgwal 14 Amsterdam','The step gable']],
+'zandhoek-10':[['Zandhoek Realeneiland Amsterdam','Zandhoek on the Western Islands']],
+'herengracht-168':[['Herengracht 168 Amsterdam','The first neck gable']],
+'nh-99':[['Nieuwe Herengracht 99 Amsterdam','The raised cornice']]
 };
 const WAPI='https://en.wikipedia.org/w/api.php?format=json&origin=*&';
 const CAPI='https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
@@ -704,6 +773,23 @@ function openLb(x,title){
 const closeLb=()=>{$('#lb').hidden=true;$('#lbi').removeAttribute('src')};
 $('#lbx').addEventListener('click',closeLb);
 $('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbi')closeLb()});
+
+
+// ---------- façade section + guide ----------
+function facSection(b){
+  const f=FAC.find(x=>x.k===b.fa);if(!f)return '';
+  return `<h3>Façade style</h3><div class="fac"><div class="facmain">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p></div></div>
+  <button class="facline" data-guide="${f.k}" aria-label="Open the façade style guide">${FAC.map(x=>`<span class="${x.k===f.k?'on':''}">${facSvg(x,'fmini')}</span>`).join('')}</button>
+  <div class="facfoot"><span>1200</span><span>Tap the timeline for all styles</span><span>1920</span></div></div>`;
+}
+function openGuide(k){
+  $('#guideRows').innerHTML=FAC.map(f=>{const ex=f.ex&&B.find(b=>b.id===f.ex);
+    return `<li id="g-${f.k}" class="${f.k===k?'on':''}">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p>${ex?`<button data-id="${ex.id}">Example: ${esc(ex.n)}</button>`:''}</div></li>`}).join('');
+  $('#guide').classList.add('open');$('#guide').setAttribute('aria-hidden','false');
+  if(k){const el=document.getElementById('g-'+k);el&&el.scrollIntoView({block:'center'})}
+}
+$('#guideRows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){closeSheet('#guide');openInfo(b.dataset.id)}});
+$('#btnGuide').addEventListener('click',()=>openGuide(null));
 
 // ---------- list ----------
 let filt=null;
