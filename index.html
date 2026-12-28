@@ -3,216 +3,300 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Amsterdam building walk</title>
-<meta name="theme-color" content="#faf9f7">
+<title>Amsterdam walk</title>
+<meta name="description" content="A walking map of the buildings inside Amsterdam's A10 ring: thousands of national monuments and hand-written highlights, with photos, history, façade styles and a live view of what's in front of you.">
+<meta name="theme-color" content="#f2f3f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151c1e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf9f7,#17181a);--ink:light-dark(#2b2c2f,#ebe9e4);--mute:light-dark(#7a7b80,#9a9ba0);--line:light-dark(#e8e6e1,#2c2d30);--card:light-dark(#ffffff,#202124);--acc:light-dark(#2f3237,#e8e6e1);--me:#4a6f9c}
+/* Tokens: canal stone, canal water, brick. One typeface. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2f3f1,#151c1e);--card:light-dark(#ffffff,#1d2629);--ink:light-dark(#1e2b2f,#e6ebea);
+  --mute:light-dark(#667175,#94a0a3);--line:light-dark(#dadedb,#2d383b);--water:light-dark(#46676b,#8fb3b6);
+  --brick:#8b4a3c;--me:light-dark(#3f6f8f,#7fb2d4);--dot:light-dark(#5f6d70,#a3b2b4);
+  --shadow:0 1px 2px #0000000f,0 2px 10px #0000001a;--r:12px;
+  font-feature-settings:"tnum" 0}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-h1,h2,h3{font-family:Inter,system-ui,sans-serif;margin:0;line-height:1.15;font-weight:600;letter-spacing:-.01em}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--water)}
+:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-#map{position:fixed;inset:0;background:light-dark(#e9e6df,#1b1b1e)}
-.leaflet-control-attribution{font-size:10px!important}
-.leaflet-tile-pane{filter:saturate(.25) contrast(.92) brightness(1.04)}
-.darktiles .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.2) brightness(.9) contrast(.85)}
-
-/* top bar */
-#top{position:fixed;z-index:500;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
-#brand{pointer-events:auto;background:var(--card);color:var(--ink);padding:8px 12px 9px;border-radius:10px;box-shadow:0 1px 6px #0000001f}
-#brand h1{font-size:16px;font-weight:600}
-#brand p{margin:0;font-size:12px;color:var(--mute)}
-#brand .xxx{font-weight:800;letter-spacing:.08em;margin-right:6px}
-#top .sp{flex:1}
-.fab{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);box-shadow:0 1px 6px #0000001f;display:grid;place-items:center}
-.fab svg{width:22px;height:22px}
-.fab.on{background:var(--me);color:#fff}
-
-/* pins */
-.pin{display:block;width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
-.pin.hot{transform:scale(1.5);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent),0 1px 3px #0004}
-.lbl{background:var(--card)!important;color:var(--ink)!important;border:0!important;box-shadow:0 1px 3px #0000002a!important;font:500 11.5px Inter,sans-serif!important;padding:2px 7px!important;border-radius:6px!important}
-.lbl::before{display:none}
-.nolbl .lbl{display:none}
-
-/* me */
-.me{position:relative;width:120px;height:120px}
-.me .cone{position:absolute;inset:0;transition:transform .15s linear}
-.me .cone.off{display:none}
-.me .dot{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--me);border:3px solid #fff;box-shadow:0 0 0 2px #4a6f9c55,0 2px 6px #0006}
-.me.sim .dot{background:#f39c12}
-
-/* bottom bar */
-#bar{position:fixed;z-index:600;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
-#ahead{pointer-events:auto;display:none;align-items:center;gap:12px;background:var(--card);border:0;border-radius:12px;padding:12px 14px;box-shadow:0 1px 8px #00000026;text-align:left;width:100%;max-width:560px;margin:0 auto}
-#ahead.show{display:flex}
-#ahead .sw{width:4px;align-self:stretch;border-radius:2px;background:var(--c,#888)}
-#ahead small{display:block;color:var(--mute);font-size:12px}
-#ahead b{display:block;font:600 16px/1.25 Inter,sans-serif}
-#ahead .go{margin-left:auto;font-size:13px;font-weight:600;color:var(--me);white-space:nowrap}
-#controls{pointer-events:auto;display:flex;gap:8px;max-width:560px;width:100%;margin:0 auto}
-#start{flex:1;height:52px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font-weight:600;font-size:15.5px;box-shadow:0 1px 6px #00000026;display:flex;align-items:center;justify-content:center;gap:8px}
-#start.live{background:var(--card);color:var(--ink);box-shadow:0 1px 6px #0000001f}
-#start svg{width:20px;height:20px}
-.sq{width:52px;height:52px;border:0;border-radius:12px;background:var(--card);box-shadow:0 1px 6px #0000001f;display:grid;place-items:center}
-.sq svg{width:22px;height:22px}
-#simrow{pointer-events:auto;display:none;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px 12px;box-shadow:0 4px 14px #0003;max-width:560px;width:100%;margin:0 auto;font-size:13px}
-#simrow.show{display:flex}
-#simrow input{flex:1;accent-color:#f39c12;height:30px}
-
-/* toast */
-#toast{position:fixed;z-index:900;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);background:#111;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .25s}
-#toast.show{opacity:1}
-
-/* sheets */
-.sheet{position:fixed;z-index:800;left:0;right:0;bottom:0;max-height:92vh;height:92vh;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -2px 16px #00000026;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;max-width:720px;margin:0 auto}
-.sheet.open{transform:none}
-.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
-.x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:#0006;color:#fff;display:grid;place-items:center;z-index:2}
-.x svg{width:18px;height:18px}
-.scroller{position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+#map{position:fixed;inset:0;background:light-dark(#e7e9e6,#1b2224)}
+.b-grey .leaflet-tile-pane{filter:contrast(.95) brightness(1.02)}
+.b-osm .leaflet-tile-pane{filter:saturate(.22) contrast(.92) brightness(1.04)}
+.dark.b-grey .leaflet-tile-pane,.dark.b-osm .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.18) brightness(.88) contrast(.85)}
+.b-aerial .leaflet-tile-pane{filter:none}
+.leaflet-control-attribution{font-size:10px!important;background:color-mix(in srgb,var(--card) 80%,transparent)!important;color:var(--mute)!important}
+.leaflet-control-attribution a{color:var(--mute)!important}
+.leaflet-container{font:inherit}
 </style>
 </head>
 <body>
-
-<div id="map" aria-label="Map of central Amsterdam"></div>
-
-<header id="top">
-  <div id="brand"><h1>Amsterdam walk</h1><p id="count">Notable buildings of the centre</p></div>
-  <span class="sp"></span>
-  <button class="fab" id="btnGuide" aria-label="Guide to façade styles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V11h2V8h2V5h2V3h2v2h2v3h2v3h2v10z"/><path d="M10 21v-4h4v4"/></svg></button>
-  <button class="fab" id="btnList" aria-label="List of all buildings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
-  <button class="fab" id="btnFollow" aria-label="Keep map centred on me" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
-</header>
-
-<div id="bar">
-  <button id="ahead" aria-live="polite"><span class="sw"></span><span><small id="aheadK">In front of you</small><b id="aheadN"></b><small id="aheadD"></small></span><span class="go">Open</span></button>
-  <div id="simrow"><span>Facing</span><input id="simdeg" type="range" min="0" max="359" value="0" aria-label="Simulated facing direction"><span id="simval">N</span></div>
-  <div id="controls">
-    <button id="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg><span id="startT">Start live GPS + compass</span></button>
-    <button class="sq" id="btnSim" aria-label="Simulate my position by tapping the map" title="Simulate position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><path d="M9.5 9.5h5M12 7v5"/></svg></button>
-  </div>
-</div>
-
-<div id="toast" role="status"></div>
-<div id="lb" hidden role="dialog" aria-label="Photo"><button class="x" id="lbx" aria-label="Close photo" style="top:calc(env(safe-area-inset-top) + 12px)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lbi" alt=""><b id="lbc"></b><p id="lbd"></p><a id="lba" target="_blank" rel="noopener">Photographer, licence and full size</a></div>
+<div id="map" role="application" aria-label="Map of Amsterdam inside the A10 ring"></div>
 
 <style>
-#info .hero{position:relative;color:var(--ink);background:var(--bg);padding:20px 18px 8px;border-radius:16px 16px 0 0}
-#info .hero .cat{font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:7px}
-#info .hero .cat::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
-#info .hero h2{font-size:clamp(26px,6.5vw,34px);font-weight:600;margin:6px 50px 4px 0;letter-spacing:-.015em}
-#info .hero .addr{font-size:14px;color:var(--mute)}
-#info .rel{display:flex;gap:10px;align-items:center;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:500;color:var(--ink)}
-#info .rel svg{width:22px;height:22px;flex:none;transition:transform .2s}
-#info .body{padding:16px 18px;max-width:680px}
-#info .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
-#info .facts div{background:var(--card);padding:10px 12px}
-#info .facts small{display:block;color:var(--mute);font-size:12px}
-#info .facts span{font-weight:500;font-size:15px}
-#info h3{font-size:13px;font-weight:600;text-transform:none;color:var(--mute);margin:24px 0 6px}
-#info p{margin:0 0 10px;font-size:16.5px;line-height:1.6}
-#info .clues{margin:0 0 10px;padding-left:20px;font-size:16.5px}
-#info .clues li{margin-bottom:6px}
-#info .clues li::marker{color:var(--mute)}
-#info .wk p{font-size:16px}
-#info .wkm{color:var(--mute);font-size:14px!important}
-#info .wksrc{font-size:13.5px;color:var(--mute);margin-top:4px}
-#info .wksrc a{color:var(--ink)}
-#info .look{border-left:3px solid var(--c);background:var(--card);padding:12px 14px;border-radius:0 8px 8px 0}
-#info .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-#info .links a,#info .nav button{flex:1 1 150px;text-align:center;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
-#info .nav{display:flex;gap:8px;margin-top:8px}
-#info .note{color:var(--mute);font-size:13px;margin-top:18px}
+/* top bar */
+#top{position:fixed;z-index:600;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 10px 0;display:flex;gap:8px;pointer-events:none}
+#searchbox{pointer-events:auto;flex:1;max-width:460px;position:relative}
+#q{width:100%;height:46px;border:0;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);padding:0 40px 0 42px;font-size:16px}
+#q::placeholder{color:var(--mute)}
+#searchbox>svg{position:absolute;left:13px;top:13px;width:20px;height:20px;color:var(--mute);pointer-events:none}
+#qx{position:absolute;right:4px;top:4px;width:38px;height:38px;border:0;background:none;color:var(--mute);display:none;place-items:center}
+#qx.show{display:grid}
+#qx svg{width:16px;height:16px}
+#top .sp{flex:1}
+.fab{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:var(--r);border:0;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
+.fab svg{width:21px;height:21px}
+.fab.on{background:var(--me);color:#fff}
+#results{position:absolute;left:0;right:0;top:52px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);max-height:min(60vh,520px);overflow-y:auto;display:none;list-style:none;margin:0;padding:4px}
+#results.show{display:block}
+#results button,.rowbtn{width:100%;display:flex;gap:11px;align-items:center;text-align:left;border:0;background:none;padding:9px 8px;border-radius:8px}
+#results button:hover,#results button.act,.rowbtn:hover{background:var(--bg)}
+.th{width:44px;height:44px;border-radius:7px;flex:none;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--mute)}
+.th svg{width:20px;height:24px}
+.rt b{display:block;font-weight:500;line-height:1.3}
+.rt small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.rd{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap;padding-left:6px}
+#results .empty{padding:14px;color:var(--mute);font-size:14px}
 
-#info .ph{margin:0;height:40vh;min-height:220px;max-height:420px;background:var(--line);position:relative;border-radius:16px 16px 0 0;overflow:hidden;cursor:zoom-in}
-#info .ph img{width:100%;height:100%;object-fit:cover;display:block}
-#info .ph figcaption{position:absolute;left:8px;bottom:6px;font-size:11px;color:#fff;background:#0008;padding:2px 7px;border-radius:5px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#info .phload{color:var(--mute);display:grid;place-items:center;height:100%;font-size:14px}
-#info .ph + .hero{border-radius:0}
-#info .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 6px;scrollbar-width:none}
-#info .gal figure{flex:0 0 78%;max-width:340px;margin:0;scroll-snap-align:start;cursor:zoom-in}
-#info .gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
-#info .gal figcaption{font-size:14.5px;margin-top:6px;font-weight:500;line-height:1.3}
-#info .gal figcaption small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:2px}
-#info .gal .empty{color:var(--mute);font-size:14px;padding:4px 0}
-#lb{position:fixed;inset:0;z-index:1000;background:#000;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 60px) 14px calc(env(safe-area-inset-bottom) + 18px);color:#fff}
-#lb[hidden]{display:none}
-#lb img{max-width:100%;max-height:68vh;object-fit:contain;margin:0 auto;display:block}
-#lb b{display:block;margin-top:14px;font-size:16px}
-#lb p{font-size:14px;margin:4px 0 8px;opacity:.85;max-height:20vh;overflow:auto}
-#lb a{color:#9cc3ff;font-size:14px}
+/* status */
+#status{position:fixed;z-index:590;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--card);color:var(--ink);box-shadow:var(--shadow);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap;display:none;align-items:center;gap:8px}
+#status.show{display:flex}
+#status i{width:8px;height:8px;border-radius:50%;background:var(--water)}
+#status.busy i{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
 </style>
-<section class="sheet" id="info" aria-label="Building details" aria-hidden="true">
+<header id="top">
+  <div id="searchbox" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search buildings, streets, architects" autocomplete="off" aria-label="Search buildings" aria-controls="results">
+    <button id="qx" aria-label="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <ul id="results" role="listbox" aria-label="Search results"></ul>
+  </div>
+  <button class="fab" id="btnBrowse" aria-label="Browse buildings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
+  <button class="fab" id="btnGuide" aria-label="Façade style guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V11h2V8h2V5h2V3h2v2h2v3h2v3h2v10z"/><path d="M10 21v-4h4v4"/></svg></button>
+</header>
+<div id="status" role="status"><i></i><span id="statusT"></span></div>
+
+<style>
+/* bottom bar */
+#bar{position:fixed;z-index:600;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:center}
+#bar>*{width:100%;max-width:560px}
+#ahead{pointer-events:auto;display:none;align-items:center;gap:12px;background:var(--card);border:0;border-radius:var(--r);padding:10px 12px;box-shadow:var(--shadow);text-align:left}
+#ahead.show{display:flex}
+#ahead small{display:block;color:var(--mute);font-size:12.5px}
+#ahead b{display:block;font-weight:600;font-size:16px;line-height:1.25}
+#ahead .go{margin-left:auto;font-size:14px;font-weight:600;color:var(--water);white-space:nowrap}
+#simrow{pointer-events:auto;display:none;gap:10px;align-items:center;background:var(--card);border-radius:var(--r);padding:6px 12px;box-shadow:var(--shadow);font-size:13px}
+#simrow.show{display:flex}
+#simrow input{flex:1;accent-color:var(--water);height:30px}
+#controls{pointer-events:auto;display:flex;gap:8px}
+#start{flex:1;height:50px;border:0;border-radius:var(--r);background:var(--ink);color:var(--bg);font-weight:600;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:8px}
+#start.live{background:var(--card);color:var(--ink)}
+#start svg{width:19px;height:19px}
+.sq{width:50px;height:50px;flex:none;border:0;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
+.sq svg{width:21px;height:21px}
+.sq.on{background:var(--me);color:#fff}
+#zoomhint{pointer-events:none;align-self:center;width:auto!important;background:var(--card);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--mute);box-shadow:var(--shadow);display:none}
+#zoomhint.show{display:block}
+
+/* pins */
+.gpin{display:block;width:20px;height:24px;filter:drop-shadow(0 1px 1.5px #0005);transition:transform .15s}
+.gpin.hot{transform:scale(1.35) translateY(-2px)}
+.lbl{background:var(--card)!important;color:var(--ink)!important;border:0!important;box-shadow:0 1px 3px #00000030!important;font:500 11.5px "Instrument Sans",sans-serif!important;padding:2px 7px!important;border-radius:6px!important}
+.lbl::before{display:none}
+.nolbl .lbl{display:none}
+.me{position:relative;width:120px;height:120px}
+.me .cone{position:absolute;inset:0;transition:transform .15s linear}
+.me .cone.off{display:none}
+.me .dot{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--me);border:3px solid #fff;box-shadow:0 1px 4px #0006}
+.me.sim .dot{background:#b07a3a}
+
+#toast{position:fixed;z-index:950;left:50%;top:calc(env(safe-area-inset-top) + 104px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.show{opacity:1}
+</style>
+<div id="bar">
+  <div id="zoomhint">Zoom in to see every monument</div>
+  <button id="ahead" aria-live="polite"><span><small id="aheadK"></small><b id="aheadN"></b><small id="aheadD"></small></span><span class="go">Open</span></button>
+  <div id="simrow"><span>Facing</span><input id="simdeg" type="range" min="0" max="359" value="0" aria-label="Direction you are facing"><span id="simval" class="num">0° N</span></div>
+  <div id="controls">
+    <button id="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg><span id="startT">Start walk</span></button>
+    <button class="sq" id="btnFollow" aria-label="Keep the map centred on me" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <button class="sq" id="btnSim" aria-label="Try it from home: tap the map to choose where you stand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.2"/></svg></button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<style>
+/* sheets: bottom sheet on phones, side panel on wide screens */
+.sheet{position:fixed;z-index:800;left:0;right:0;bottom:0;height:92vh;height:92dvh;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -2px 20px #00000030;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;max-width:720px;margin:0 auto;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+@media (min-width:900px){
+  .sheet{left:12px;right:auto;top:calc(env(safe-area-inset-top) + 66px);bottom:12px;height:auto;width:420px;border-radius:16px;transform:translateX(-110%);margin:0}
+  #bar{left:auto;right:12px;width:420px;align-items:stretch}
+}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none}
+@media (min-width:900px){.grab{display:none}}
+.x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;z-index:3}
+.x svg{width:17px;height:17px}
+.scroller{position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding-bottom:calc(env(safe-area-inset-bottom) + 28px);overscroll-behavior:contain}
+
+/* building page */
+#info .ph{margin:0;height:38vh;min-height:210px;max-height:380px;background:var(--line);position:relative;border-radius:16px 16px 0 0;overflow:hidden;cursor:zoom-in}
+#info .ph img{width:100%;height:100%;object-fit:cover;display:block}
+#info .ph figcaption{position:absolute;left:8px;bottom:6px;font-size:11px;color:#fff;background:#0009;padding:2px 7px;border-radius:5px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info .ph .phload{color:var(--mute);display:grid;place-items:center;height:100%;font-size:14px;padding:20px;text-align:center}
+#info .ph.none{height:96px;min-height:0;cursor:default}
+#info .head{padding:16px 18px 4px}
+#info .kind{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:7px}
+#info .kind i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--dot))}
+#info h2{font-size:clamp(25px,6.4vw,32px);margin:6px 48px 4px 0}
+#info .addr{font-size:14.5px;color:var(--mute)}
+#info .rel{display:flex;gap:10px;align-items:center;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:500}
+#info .rel svg{width:20px;height:20px;flex:none;color:var(--water)}
+#info .body{padding:6px 18px 10px}
+#info .lede{font-size:17px;line-height:1.55;margin:8px 0 2px}
+#info h3{font-size:13.5px;font-weight:600;color:var(--mute);margin:26px 0 8px;letter-spacing:0}
+#info p{margin:0 0 10px;font-size:16.5px;line-height:1.62}
+#info .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
+#info .facts div{background:var(--card);padding:9px 12px}
+#info .facts .w{grid-column:1/-1}
+#info .facts small{display:block;color:var(--mute);font-size:12.5px}
+#info .facts span{font-weight:500;font-size:15px}
+#info ul.bul{margin:0 0 10px;padding-left:20px;font-size:16.5px;line-height:1.55}
+#info ul.bul li{margin-bottom:6px}
+#info ul.bul li::marker{color:var(--mute)}
+#info .look{border-left:3px solid var(--c,var(--water));background:var(--card);padding:12px 14px;border-radius:0 8px 8px 0}
+#info .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 6px;scrollbar-width:none}
+#info .gal figure{flex:0 0 76%;max-width:320px;margin:0;scroll-snap-align:start;cursor:zoom-in}
+#info .gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+#info .gal figcaption{font-size:14px;margin-top:6px;font-weight:500;line-height:1.35}
+#info .gal figcaption small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:2px}
+#info .wait{color:var(--mute);font-size:14px}
+#info .src{font-size:13.5px;color:var(--mute);margin-top:4px}
+#info .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px}
+#info .links a,#info .links button{display:block;text-align:center;padding:12px 8px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:14.5px}
+#info .oms{font-size:15.5px!important;line-height:1.6!important;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:6px!important}
+#info .note{color:var(--mute);font-size:13px;margin-top:18px;line-height:1.5}
+#info .near{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#info .near li{border-bottom:1px solid var(--line)}
+#info .near .rowbtn{padding:9px 2px}
+/* façade card */
+.fac{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.facmain{display:flex;gap:14px;align-items:flex-start}
+.facmain b{display:block;font-weight:600;font-size:16px}
+.facmain small{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
+.facmain p{font-size:15px!important;margin:0!important;line-height:1.5!important}
+.fbig{width:54px;height:76px;flex:none;color:var(--ink)}
+.facline{display:flex;width:100%;justify-content:space-between;gap:2px;border:0;border-top:1px solid var(--line);background:none;padding:12px 0 2px;margin-top:12px}
+.facline span{flex:1;display:grid;place-items:center;color:var(--mute);opacity:.4;border-radius:6px;padding:4px 0}
+.facline span.on{opacity:1;color:var(--ink);background:var(--bg)}
+.fmini{width:21px;height:30px}
+.facfoot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:2px}
+.era{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.era button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 10px;font-size:13px}
+</style>
+<section class="sheet" id="info" aria-label="Building" aria-hidden="true">
   <button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="scroller" id="infoBody"></div>
 </section>
 
 <style>
-#list .head{padding:14px 16px 8px}
-#list h2{font-size:22px;font-weight:600}
-#list input{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:10px}
-#chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 4px;scrollbar-width:none}
-#chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center}
-#chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#browse .hd,#guide .hd{padding:14px 18px 6px}
+#browse h2,#guide h2{font-size:22px}
+#browse .hd p,#guide .hd p{color:var(--mute);font-size:14px;margin:4px 0 0}
+.tabs{display:flex;gap:4px;margin:12px 18px 4px;background:var(--line);border-radius:10px;padding:3px}
+.tabs button{flex:1;border:0;background:none;border-radius:8px;padding:8px;font-size:14px;font-weight:500;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0002}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:10px 18px 4px;scrollbar-width:none}
+#chips[hidden]{display:none}
+#chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13.5px;display:flex;gap:6px;align-items:center}
+#chips button i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 #chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#rows{list-style:none;margin:0;padding:4px 8px}
-#rows li button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:11px 8px;border-bottom:1px solid var(--line)}
-#rows i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
-#rows b{display:block;font-weight:500}
-#rows small{color:var(--mute);font-size:13px}
-#rows .d{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap;display:flex;gap:4px;align-items:center}
-#rows .d svg{width:16px;height:16px}
-</style>
-<section class="sheet" id="list" aria-label="All buildings" aria-hidden="true">
-  <div class="grab"></div>
-  <button class="x" data-close aria-label="Close" style="background:var(--card);color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="head"><h2>Buildings</h2><input id="q" type="search" placeholder="Search name, architect, style…" aria-label="Search buildings"></div>
-  <div id="chips"></div>
-  <div class="scroller"><ul id="rows"></ul></div>
-</section>
-
-<style>
-#info .fac{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-#info .facmain{display:flex;gap:14px;align-items:flex-start}
-#info .facmain b,#guide b{display:block;font-weight:600;font-size:16px}
-#info .facmain small,#guide li small{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
-#info .facmain p,#guide li p{font-size:15px;margin:0;line-height:1.5}
-.fbig{width:56px;height:78px;flex:none;color:var(--ink)}
-#info .facline{display:flex;width:100%;justify-content:space-between;gap:2px;border:0;border-top:1px solid var(--line);background:none;padding:12px 0 2px;margin-top:12px}
-#info .facline span{flex:1;display:grid;place-items:center;color:var(--mute);opacity:.45;border-radius:6px;padding:4px 0}
-#info .facline span.on{opacity:1;color:var(--ink);background:var(--bg)}
-.fmini{width:22px;height:31px}
-#info .facfoot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:2px}
-#guide .head{padding:14px 16px 4px}
-#guide h2{font-size:22px;font-weight:600}
-#guide .head p{color:var(--mute);font-size:14px;margin:4px 0 0}
-#guideRows{list-style:none;margin:0;padding:6px 16px}
+#rows{list-style:none;margin:0;padding:4px 10px}
+#rows li{border-bottom:1px solid var(--line)}
+.layers{margin:14px 18px 6px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.layers label{display:flex;align-items:center;gap:10px;padding:11px 12px;font-size:14.5px}
+.layers label+label{border-top:1px solid var(--line)}
+.layers input{width:20px;height:20px;accent-color:var(--water);flex:none}
+.layers{margin-top:10px}
+.layers small{color:var(--mute);margin-left:auto;font-size:13px}
+#guideRows{list-style:none;margin:0;padding:6px 18px}
 #guideRows li{display:flex;gap:16px;padding:16px 4px;border-bottom:1px solid var(--line);border-radius:8px}
 #guideRows li.on{background:var(--card)}
 #guideRows li.gh{display:block;padding:18px 4px 6px;font-weight:600;font-size:15px;border:0}
 #guideRows li.gh small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-#guideRows .gex{display:flex;flex-wrap:wrap;gap:6px}
-#guideRows button{margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;font-size:14px}
+#guideRows b{display:block;font-weight:600}
+#guideRows small{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
+#guideRows p{font-size:15px;margin:0;line-height:1.5}
+#guideRows .gex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#guideRows .gex button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 11px;font-size:13.5px}
 </style>
+<section class="sheet" id="browse" aria-label="Browse buildings" aria-hidden="true">
+  <div class="grab"></div>
+  <button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="hd"><h2>Buildings</h2><p id="browseSub">Inside the A10 ring</p></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tabNear" aria-selected="true">Nearest</button><button role="tab" id="tabHl" aria-selected="false">Highlights</button></div>
+  <div id="chips" hidden></div>
+  <div class="scroller">
+    <ul id="rows"></ul>
+    <div class="layers"><label><input type="radio" name="base" value="grey" checked> Map</label><label><input type="radio" name="base" value="aerial"> Aerial photo <small>see roofs and gardens</small></label></div>
+    <div class="layers" id="layers">
+      <label><input type="checkbox" id="lyRm" checked> National monuments <small id="cntRm" class="num"></small></label>
+      <label><input type="checkbox" id="lyWp" checked> Other notable buildings <small id="cntWp" class="num"></small></label>
+      <label><input type="checkbox" id="lyA10" checked> A10 ring outline</label>
+    </div>
+  </div>
+</section>
+
 <section class="sheet" id="guide" aria-label="Façade styles" aria-hidden="true">
   <div class="grab"></div>
-  <button class="x" data-close aria-label="Close" style="background:var(--card);color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="head"><h2>Façade styles</h2><p>How Amsterdam fronts changed over the centuries, oldest first. Tap a building name to open it.</p></div>
+  <button class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="hd"><h2>Façade styles</h2><p>How Amsterdam fronts changed over the centuries, oldest first. Tap a building to open it.</p></div>
   <div class="scroller"><ul id="guideRows"></ul></div>
 </section>
+
+<style>
+#lb{position:fixed;inset:0;z-index:1000;background:#000;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 60px) 14px calc(env(safe-area-inset-bottom) + 18px);color:#fff}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:68vh;object-fit:contain;margin:0 auto;display:block}
+#lb b{display:block;margin-top:14px;font-size:16px;font-weight:600}
+#lb p{font-size:14px;margin:4px 0 8px;opacity:.85;max-height:20vh;overflow:auto}
+#lb a{color:#a9cfe0;font-size:14px}
+#lb .x{top:calc(env(safe-area-inset-top) + 12px);background:#ffffff22;color:#fff}
+#intro{position:fixed;z-index:900;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 32px));background:var(--card);border-radius:16px;box-shadow:0 10px 40px #0005;padding:22px 20px 18px}
+#intro[hidden]{display:none}
+#intro svg{width:30px;height:36px;color:var(--brick)}
+#intro h2{font-size:22px;margin:10px 0 8px}
+#intro p{margin:0 0 10px;font-size:15.5px;line-height:1.55;color:var(--ink)}
+#intro p small{color:var(--mute);font-size:13.5px}
+#intro button{width:100%;height:48px;border:0;border-radius:var(--r);background:var(--ink);color:var(--bg);font-weight:600;margin-top:6px}
+#scrim{position:fixed;inset:0;z-index:890;background:#0005}
+#scrim[hidden]{display:none}
+</style>
+<div id="lb" hidden role="dialog" aria-label="Photo"><button class="x" id="lbx" aria-label="Close photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img id="lbi" alt=""><b id="lbc"></b><p id="lbd"></p><a id="lba" target="_blank" rel="noopener">Photographer, licence and full size</a></div>
+<div id="scrim" hidden></div>
+<div id="intro" hidden role="dialog" aria-labelledby="introH">
+  <svg viewBox="0 0 20 24" fill="currentColor"><path d="M2 24V11h2.5V8H7V5h2V2h2v3h2v3h2.5v3H18v13z"/></svg>
+  <h2 id="introH">Walk Amsterdam, building by building</h2>
+  <p>Every national monument inside the A10 ring is on this map, plus a set of highlights with their full stories.</p>
+  <p>Tap a gable or a dot to read about a building. Press <b>Start walk</b> and point your phone at a building to see what's in front of you.</p>
+  <p><small>Not in Amsterdam right now? Tap the pin button, then tap the map to stand anywhere.</small></p>
+  <button id="introOk">Start exploring</button>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-// ---------- data ----------
 const CATS={
   trade:{l:'Power & trade',c:'#9a5a4f'},
   faith:{l:'Faith',c:'#76718f'},
@@ -220,7 +304,7 @@ const CATS={
   memory:{l:'History & memory',c:'#5c5f66'},
   design:{l:'Architecture',c:'#b08a57'}
 };
-// Coordinates are approximate (within roughly 10–30 m).
+
 const B=[
 {id:'royal-palace',fa:'classic',n:'Royal Palace',c:'trade',p:[52.3731,4.8913],a:'Dam',y:'1648–1665',by:'Jacob van Campen',st:'Dutch Classicism',then:'City Hall of Amsterdam',now:'Royal reception palace; open to visitors when not in royal use',
 s:['Built as the town hall at the height of the Golden Age, it was the largest secular building in Europe when finished and was nicknamed the "Eighth Wonder of the World". Its interior was a giant statement of civic pride, with the world mapped into the marble floor of the Citizens\' Hall.','In 1808 Louis Napoleon, installed as King of Holland by his brother, turned it into a royal palace. It still serves the Dutch monarch for state visits and receptions.','The whole building stands on 13,659 wooden piles driven into the soft ground.'],
@@ -410,50 +494,6 @@ s:['By the 18th century, fashionable houses had a straight cornice instead of a 
 lk:'Look at the raised centre of the cornice and the hatch for the hoisting beam.'}
 ];
 
-
-
-// ---------- façade styles (classification and dates after the Amsterdam Canal Museum) ----------
-const WIN='<g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="17" y="52" width="8" height="10"/><rect x="35" y="52" width="8" height="10"/><rect x="17" y="66" width="8" height="12"/><rect x="35" y="66" width="8" height="12"/></g>';
-const FAC=[
-{k:'wood',n:'Wooden house',d:'c. 1200–1550',t:'Timber fronts with a pointed gable that leans out over the street. Fire risk led to a ban on building in wood; only two survive, one in the Begijnhof.',
- s:'<path d="M10 80V36L30 8 50 36V80" /><path d="M14 36h32M18 30h24M22 24h16" stroke-width="1.2"/>',ex:'houten-huis'},
-{k:'scroll',n:'Scroll ornaments',d:'c. 1570–1600',t:'Early Dutch Renaissance: curling S-shaped scrolls soften the edges of the gable, with curved relieving arches over the windows and stone spheres on top.',
- s:'<path d="M10 80V42c4 0 6-3 6-6h4v-8c3 0 4-2 4-4h3v-8h6v8h3c0 2 1 4 4 4v8h4c0 3 2 6 6 6v38"/><circle cx="12" cy="40" r="2"/><circle cx="48" cy="40" r="2"/><circle cx="30" cy="12" r="2"/>',ex:'singel-423'},
-{k:'step',n:'Step gable',d:'c. 1600–1665',t:'The gable climbs in steps like a staircase, often starting at first-floor level. The classic Golden Age front.',
- s:'<path d="M10 80V40h5v-7h5v-7h5v-7h4v-5h2v5h4v7h5v7h5v7h5v40"/>',ex:'ozv-14'},
-{k:'pointed',n:'Pointed gable',d:'c. 1620–1720',t:'A simple pointed top, used mainly for warehouses, with semicircular window openings that were often shuttered.',
- s:'<path d="M10 80V34l8-4 12-22 12 22 8 4v46"/><path d="M25 30a5 5 0 0 1 10 0v6H25z" stroke-width="1.4"/>',ex:'zandhoek-10'},
-{k:'neck',n:'Neck gable',d:'c. 1640–1770',t:'Two right angles form a raised "neck", with carved fruit or flowers in the corners. The first was designed by Philips Vingboons.',
- s:'<path d="M10 80V40h10V16h20v24h10v40"/><path d="M14 40c0-5 3-8 6-8M46 40c0-5-3-8-6-8M24 16c0-3 3-5 6-6 3 1 6 3 6 6" stroke-width="1.3"/>',ex:'herengracht-168'},
-{k:'bell',n:'Bell gable',d:'c. 1660–1790',t:'Like a neck gable, but with rounded shoulders shaped like a bell. The 17th-century versions are usually lower.',
- s:'<path d="M10 80V40c6 0 10-4 10-12 0-10 4-16 10-16s10 6 10 16c0 8 4 12 10 12v40"/>',ex:null},
-{k:'raised',n:'Raised cornice',d:'18th century',t:'A straight cornice instead of a gable, with a raised middle section holding the hatch for the hoist beam. Often richly decorated.',
- s:'<path d="M8 80V32h14v-10h16v10h14v48"/><path d="M6 32h48M26 22v-4h8v4" stroke-width="1.4"/><rect x="26" y="25" width="8" height="5" stroke-width="1.2"/>',ex:'nh-99'},
-{k:'cornice',n:'Cornice façade',d:'19th century – c. 1920',t:'Sober fronts with a straight cornice and no sculpture. Gables went out of fashion around 1790.',
- s:'<path d="M8 80V26h44v54"/><path d="M5 26h50M7 30h46" stroke-width="1.4"/>',ex:null}
-];
-
-// Other styles for public buildings (general architectural periods – not part of the Canal Museum's canal-house timeline)
-const PUB=[
-{k:'medieval',n:'Medieval towers & gates',d:'c. 1300–1550',t:'Thick brick walls, few small openings and round or square towers built for defence. Many got decorative spires later, once the walls were no longer needed.',
- s:'<path d="M18 80V30h24v50"/><path d="M18 30v-6h5v6h4v-6h6v6h4v-6h5v6" stroke-width="1.6"/><path d="M26 80v-9a4 4 0 0 1 8 0v9M29 42v8M29 58v6" stroke-width="1.6"/>'},
-{k:'gothic',n:'Gothic',d:'c. 1300–1570',t:'Pointed arches, tall windows and steep roofs. Churches were built to reach upwards and fill with light.',
- s:'<path d="M8 80V40L30 10l22 30v40"/><path d="M23 72V52l7-11 7 11v20M15 72V56l3-5 3 5v16M39 72V56l3-5 3 5v16" stroke-width="1.5"/>'},
-{k:'renaissance',n:'Dutch Renaissance',d:'c. 1590–1640',t:'Red brick striped with bands of white stone, lively outlines, and lots of ornament. Hendrick de Keyser defined the Amsterdam version.',
- s:'<path d="M10 80V40h5v-7h5v-7h5v-7h4v-5h2v5h4v7h5v7h5v7h5v40"/><path d="M10 48h40M10 60h40M10 72h40M20 34h20" stroke-width="1.2"/>'},
-{k:'classic',n:'Classicism',d:'c. 1630–1800',t:'Calm, symmetrical fronts borrowed from ancient Rome: columns or flat pilasters, triangular pediments and often pale sandstone. Later Neoclassicism follows the same ideas.',
- s:'<path d="M6 80V36h48v44"/><path d="M4 36L30 20l26 16" /><path d="M13 36v44M47 36v44M22 46h6v10h-6zM32 46h6v10h-6zM22 64h6v16h-6zM32 64h6v10h-6z" stroke-width="1.4"/>'},
-{k:'revival',n:'19th-century Revival',d:'c. 1850–1910',t:'Architects borrowed from the past – Gothic, Renaissance or Baroque – often mixed together, with towers, turrets and rich decoration. Pierre Cuypers is the master of this style in Amsterdam.',
- s:'<path d="M6 80V32l5-9 5 9v48M44 80V32l5-9 5 9v48M16 80V44h28v36"/><path d="M24 80V66a6 6 0 0 1 12 0v14M20 52h20" stroke-width="1.4"/>'},
-{k:'amschool',n:'Rationalism & Amsterdam School',d:'c. 1900–1940',t:'Berlage stripped away borrowed ornament and let brick speak for itself. The Amsterdam School that followed made brick expressive: curves, sculpture and craft woven into the wall.',
- s:'<path d="M8 80V38c8-12 36-12 44 0v42"/><path d="M16 80V40M24 80V34M30 80V32M36 80V34M44 80V40" stroke-width="1.2"/>'},
-{k:'modern',n:'Modern & contemporary',d:'1950 – today',t:'Concrete, steel and glass, and bold new shapes that make no attempt to look old.',
- s:'<path d="M6 80V34l48-14v60"/><path d="M6 48l48-10M6 62l48-8M22 30v50M38 25v55" stroke-width="1.2"/>'}
-];
-const ALLF=[...FAC,...PUB];
-const facSvg=(f,cls)=>`<svg class="${cls||'fsvg'}" viewBox="0 0 60 84" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${f.s}${FAC.includes(f)&&f.k!=='wood'&&f.k!=='pointed'?WIN:''}</svg>`;
-
-// ---------- what it was built for, and the clues ----------
 const BF={
 'royal-palace':{u:'The town hall held the whole city government under one roof: the mayors\' and council chambers, the court, the treasury, cells for prisoners, and in the vaults the Bank of Amsterdam, which held the wealth of merchants from across Europe.',cl:['The Vierschaar, the tribunal room on the ground floor where death sentences were pronounced, is decorated with skulls and figures of Justice.','The front has no grand door – just seven modest arches, so a mob could not storm in easily.','The pediment shows the maiden of Amsterdam receiving tribute from the oceans – a picture of a trading city.']},
 'nieuwe-kerk':{u:'A second parish church for the medieval city as it outgrew the Oude Kerk. After 1578 it became Protestant and the nation\'s ceremonial church.',cl:['The tomb of Admiral De Ruyter in the choir shows how the church became a national hall of fame.']},
@@ -510,8 +550,6 @@ stadsbank:{u:'The municipal pawnshop – still doing the same job.',cl:['Vondel\
 agnietenkapel:{u:'The chapel of a convent, then the first home of Amsterdam\'s university.',cl:['Tall Gothic church windows behind the gate.']}
 };
 
-
-// ---------- extra facts ----------
 const DK={
 'royal-palace':['The Dam takes its name from the dam on the Amstel around which the city grew in the 13th century.','Opposite stands the National Monument (1956), the memorial to Dutch victims of the Second World War.','Inside is one of the largest collections of Empire furniture in the world, left from Louis Napoleon\'s years here.'],
 'nieuwe-kerk':['A fire in 1645 gutted the church; the richly carved pulpit dates from the rebuilding afterwards.','The case of its great organ was designed by Jacob van Campen, architect of the palace next door.'],
@@ -536,169 +574,8 @@ schouwburg:['Hundreds of Jewish children were smuggled out through the crèche a
 'zandhoek-10':['The Western Islands were built in the 17th century for shipyards and warehouses, and still feel like a village.']
 };
 
-// ---------- helpers ----------
-const $=s=>document.querySelector(s);
-const R=Math.PI/180;
-const dist=(a,b)=>{const dLat=(b[0]-a[0])*R,dLng=(b[1]-a[1])*R,x=Math.sin(dLat/2)**2+Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin(dLng/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
-const bearing=(a,b)=>{const y=Math.sin((b[1]-a[1])*R)*Math.cos(b[0]*R),x=Math.cos(a[0]*R)*Math.sin(b[0]*R)-Math.sin(a[0]*R)*Math.cos(b[0]*R)*Math.cos((b[1]-a[1])*R);return (Math.atan2(y,x)/R+360)%360};
-const sdiff=(a,b)=>((a-b+540)%360)-180; // signed a-b
-const fmt=m=>m<1000?Math.round(m/5)*5+' m':(m/1000).toFixed(m<10000?1:0)+' km';
-const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const arrow=deg=>`<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${deg}deg)"><path d="M12 2 5 20l7-4 7 4z"/></svg>`;
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
-
-$('#count').textContent=B.length+' buildings · map v9';
-
-// ---------- map ----------
-const dark=matchMedia('(prefers-color-scheme: dark)').matches;
-const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([52.3722,4.8955],15);
-// OpenStreetMap tiles: free, no API key. Dark mode inverts them with CSS.
-if(dark)map.getContainer().classList.add('darktiles');
-let tileErr=0;
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'})
-  .on('tileerror',()=>{if(++tileErr===6)toast('Map tiles are not loading – check your connection.')})
-  .addTo(map);
-const lblZoom=()=>map.getContainer().classList.toggle('nolbl',map.getZoom()<16);
-map.on('zoomend',lblZoom);lblZoom();
-
-const mk={};
-B.forEach(b=>{
-  const col=CATS[b.c].c;
-  const m=L.marker(b.p,{icon:L.divIcon({className:'',html:`<span class="pin" style="--c:${col}"></span>`,iconSize:[16,16],iconAnchor:[8,8]}),title:b.n,keyboard:true}).addTo(map);
-  m.bindTooltip(b.n,{permanent:true,direction:'right',offset:[9,0],className:'lbl'});
-  m.on('click',()=>openInfo(b.id));
-  mk[b.id]=m;
-});
-
-// ---------- me ----------
-let me=null,acc=null,heading=null,sim=false,follow=false,live=false,watchId=null,compassOn=false,fixHeadingFromGPS=null;
-const meIcon=L.divIcon({className:'',iconSize:[120,120],iconAnchor:[60,60],html:`<div class="me" id="meEl"><svg class="cone off" id="cone" viewBox="0 0 120 120"><defs><radialGradient id="g" cx="60" cy="60" r="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4a6f9c" stop-opacity=".55"/><stop offset="1" stop-color="#4a6f9c" stop-opacity="0"/></radialGradient></defs><path d="M60 60 L39 3 A60 60 0 0 1 81 3 Z" fill="url(#g)"/></svg><span class="dot"></span></div>`});
-let meMarker=null,accCircle=null;
-
-function placeMe(){
-  if(!me)return;
-  if(!meMarker){meMarker=L.marker(me,{icon:meIcon,interactive:false,zIndexOffset:1000}).addTo(map);accCircle=L.circle(me,{radius:acc||10,color:'#4a6f9c',weight:1,fillOpacity:.08,interactive:false}).addTo(map)}
-  meMarker.setLatLng(me);accCircle.setLatLng(me).setRadius(acc||10);
-  const el=document.getElementById('meEl');if(el)el.classList.toggle('sim',sim);
-  if(follow)map.panTo(me,{animate:true});
-  scheduleUpdate();
-}
-
-let raf=0;
-function scheduleUpdate(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawHeading();updateAhead();if(openId)updateRel();if($('#list').classList.contains('open'))renderRows()})}
-
-function drawHeading(){
-  const c=document.getElementById('cone');if(!c)return;
-  if(heading==null){c.classList.add('off');return}
-  c.classList.remove('off');c.style.transform=`rotate(${heading}deg)`;
-}
-
-// ---------- "what am I looking at" ----------
-let hotId=null;
-function updateAhead(){
-  const box=$('#ahead');
-  if(!me){box.classList.remove('show');setHot(null);return}
-  let best=null,near=null;
-  for(const b of B){
-    const d=dist(me,b.p);
-    if(!near||d<near.d)near={b,d};
-    if(heading==null||d>400)continue;
-    const df=Math.abs(sdiff(bearing(me,b.p),heading));
-    if(d>30&&df>24)continue;
-    const s=d*(1+df/14);
-    if(!best||s<best.s)best={b,d,s};
-  }
-  const pick=best||near;
-  if(!pick||pick.d>3000){box.classList.remove('show');setHot(null);return}
-  const b=pick.b;
-  box.style.setProperty('--c',CATS[b.c].c);
-  $('#aheadK').textContent=best?(pick.d<30?'You are right here':'In front of you'):(heading==null?'Nearest building':'Nearest – turn to face it');
-  $('#aheadN').textContent=b.n;
-  $('#aheadD').textContent=fmt(pick.d)+' · '+CATS[b.c].l+(best?'':' · '+relWord(b));
-  box.dataset.id=b.id;box.classList.add('show');
-  setHot(best?b.id:null);
-}
-function setHot(id){
-  if(id===hotId)return;
-  if(hotId&&mk[hotId])mk[hotId].getElement()?.querySelector('.pin')?.classList.remove('hot');
-  hotId=id;
-  if(id&&mk[id])mk[id].getElement()?.querySelector('.pin')?.classList.add('hot');
-}
-function relWord(b){
-  const br=bearing(me,b.p);
-  if(heading==null)return 'to the '+compass(br);
-  const d=sdiff(br,heading),a=Math.abs(d);
-  if(a<=25)return 'straight ahead';
-  if(a>=155)return 'behind you';
-  return (a<70?'ahead to your ':a<115?'to your ':'behind, to your ')+(d>0?'right':'left');
-}
-$('#ahead').addEventListener('click',()=>{const id=$('#ahead').dataset.id;if(id)openInfo(id)});
-
-// ---------- info page ----------
-let openId=null,pushed=false;
-function openInfo(id,fromHash){
-  const b=B.find(x=>x.id===id);if(!b)return;
-  closeSheet('#list',true);
-  const wasOpen=!!openId&&location.hash.length>1;
-  openId=id;
-  const cat=CATS[b.c];
-  const sorted=B.map(x=>({x,d:me?dist(me,x.p):dist(b.p,x.p)})).filter(o=>o.x.id!==id).sort((a,c)=>a.d-c.d);
-  const nextNear=sorted[0]?.x;
-  const q=encodeURIComponent(b.n+' Amsterdam');
-  $('#info').style.setProperty('--c',cat.c);
-  $('#infoBody').innerHTML=`
-   <figure class="ph" id="ph"><div class="phload">Loading photo…</div></figure>
-   <div class="hero"><div class="cat">${esc(cat.l)}${b.j?' · Jordaan':''}</div><h2>${esc(b.n)}</h2><div class="addr">${esc(b.a)}</div>
-     <div class="rel" id="rel"></div></div>
-   <div class="body">
-     <div class="facts">${[['Built',b.y],['Architect',b.by],['Style',b.st],['Originally',b.then],['Today',b.now]].filter(f=>f[1]).map((f,i,a)=>`<div${i===a.length-1&&a.length%2?' style="grid-column:1/-1"':''}><small>${f[0]}</small><span>${esc(f[1])}</span></div>`).join('')}</div>
-     ${facSection(b)}
-     ${BF[b.id]?`<h3>Built for</h3><p>${esc(BF[b.id].u)}</p>${BF[b.id].cl?`<h3>Clues to its original use</h3><ul class="clues">${BF[b.id].cl.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`:''}
-     <h3>The story</h3>${b.s.map(t=>`<p>${esc(t)}</p>`).join('')}
-     ${DK[b.id]?`<h3>Did you know?</h3><ul class="clues">${DK[b.id].map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
-     <h3>More about this building</h3><div class="wk" id="wk"><p class="wkm">Loading…</p></div>
-     <h3>Look for</h3><p class="look">${esc(b.lk)}</p>
-     <h3>Points of interest</h3><div class="gal" id="gal"><div class="empty">Loading photos…</div></div>
-     <div class="links">
-       <a href="https://en.wikipedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">Read more on Wikipedia</a>
-       <a href="https://www.google.com/maps/dir/?api=1&destination=${b.p[0]},${b.p[1]}&travelmode=walking" target="_blank" rel="noopener">Walking directions</a>
-     </div>
-     <div class="nav">${nextNear?`<button data-go="${nextNear.id}">Next nearest: ${esc(nextNear.n)}</button>`:''}<button data-map="${b.id}">Show on map</button></div>
-     <p class="note">Facts summarised from public histories; positions on the map are approximate. Photos load live from Wikipedia and Wikimedia Commons – tap any photo for its photographer and licence.</p>
-   </div>`;
-  $('#infoBody').scrollTop=0;
-  updateRel();
-  loadPhotos(b);loadText(b);
-  $('#info').classList.add('open');$('#info').setAttribute('aria-hidden','false');
-  if(!fromHash&&location.hash!=='#'+id){
-    if(wasOpen)history.replaceState(null,'','#'+id);
-    else{location.hash=id;pushed=true}
-  }
-}
-function updateRel(){
-  const el=document.getElementById('rel');if(!el)return;const b=B.find(x=>x.id===openId);
-  if(!me){el.innerHTML='Start live GPS to see how far away it is and which way to look.';return}
-  const br=bearing(me,b.p),rot=heading==null?br:sdiff(br,heading);
-  el.innerHTML=`${arrow(rot)}<span>${fmt(dist(me,b.p))} · ${esc(relWord(b))}</span>`;
-}
-$('#infoBody').addEventListener('click',e=>{
-  const gd=e.target.closest('[data-guide]');if(gd){openGuide(gd.dataset.guide);return}
-  const g=e.target.closest('[data-go]');if(g){openInfo(g.dataset.go);return}
-  const m=e.target.closest('[data-map]');if(m){const b=B.find(x=>x.id===m.dataset.map);closeInfo();follow=false;setFollow();map.setView(b.p,18)}
-});
-function closeSheet(sel,quiet){const s=$(sel);s.classList.remove('open');s.setAttribute('aria-hidden','true')}
-function closeInfo(){
-  closeSheet('#info');openId=null;
-  if(location.hash){if(pushed){pushed=false;history.back()}else history.replaceState(null,'',location.pathname+location.search)}
-}
-document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',()=>{{const id=x.closest('.sheet').id;id==='info'?closeInfo():closeSheet('#'+id)}}));
-addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&B.some(b=>b.id===id))openInfo(id,true);else{pushed=false;closeSheet('#info');openId=null}});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)closeLb();else if(openId)closeInfo();else{closeSheet('#list');closeSheet('#guide')}}});
-
-
-// ---------- photos (live from Wikipedia / Wikimedia Commons) ----------
 const W={'royal-palace':'Royal Palace of Amsterdam','nieuwe-kerk':'Nieuwe Kerk (Amsterdam)','oude-kerk':'Oude Kerk (Amsterdam)',beurs:'Beurs van Berlage',centraal:'Amsterdam Centraal station','anne-frank':'Anne Frank House',westerkerk:'Westerkerk',munttoren:'Munttoren',rijksmuseum:'Rijksmuseum',rembrandthuis:'Rembrandt House Museum',esnoga:'Portuguese Synagogue (Amsterdam)',schreierstoren:'Schreierstoren',waag:'Waag (Amsterdam)','houten-huis':'Begijnhof, Amsterdam',carre:'Royal Theatre Carré',hart:"H'ART Museum",stopera:'Stopera',scheepvaarthuis:'Scheepvaarthuis',montelbaanstoren:'Montelbaanstoren',bartolotti:'Bartolotti House',hoofden:'Huis met de Hoofden','west-indisch':'West-Indisch Huis','oost-indisch':'Oost-Indisch Huis',trippenhuis:'Trippenhuis',tuschinski:'Tuschinski Theatre','ons-lieve-heer':'Our Lord in the Attic','sint-nicolaas':'Basilica of Saint Nicholas (Amsterdam)','magna-plaza':'Magna Plaza','amsterdam-museum':'Amsterdam Museum','felix-meritis':'Felix Meritis','van-loon':'Museum Van Loon','de-bazel':'De Bazel',schouwburg:'Hollandsche Schouwburg',nemo:'NEMO (museum)',scheepvaartmuseum:'Het Scheepvaartmuseum',eye:'EYE Film Institute Netherlands',noorderkerk:'Noorderkerk',lindengracht:'Eel Riot',brouwersgracht:'Brouwersgracht',oudemanhuispoort:'Oudemanhuispoort',rasphuis:'Rasphuis',agnietenkapel:'Agnietenkapel'};
+
 const POI={
 'royal-palace':[['Atlas Paleis op de Dam','Atlas carrying the globe on the rear façade'],['Burgerzaal Paleis op de Dam','The Citizens\' Hall, with the world mapped in its marble floor']],
 'nieuwe-kerk':[['Nieuwe Kerk Amsterdam interior','Inside the Nieuwe Kerk'],['Nieuwe Kerk Amsterdam preekstoel','The richly carved pulpit']],
@@ -762,182 +639,335 @@ agnietenkapel:[['Agnietenkapel Amsterdam','The chapel and its windows']],
 'herengracht-168':[['Herengracht 168 Amsterdam','The first neck gable']],
 'nh-99':[['Nieuwe Herengracht 99 Amsterdam','The raised cornice']]
 };
-const WAPI='https://en.wikipedia.org/w/api.php?format=json&origin=*&';
-const CAPI='https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
-const II='&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1100';
+
+const WIN='<g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="17" y="52" width="8" height="10"/><rect x="35" y="52" width="8" height="10"/><rect x="17" y="66" width="8" height="12"/><rect x="35" y="66" width="8" height="12"/></g>';
+const FAC=[
+{k:'wood',n:'Wooden house',d:'c. 1200–1550',t:'Timber fronts with a pointed gable that leans out over the street. Fire risk led to a ban on building in wood; only two survive, one in the Begijnhof.',
+ s:'<path d="M10 80V36L30 8 50 36V80" /><path d="M14 36h32M18 30h24M22 24h16" stroke-width="1.2"/>',ex:'houten-huis'},
+{k:'scroll',n:'Scroll ornaments',d:'c. 1570–1600',t:'Early Dutch Renaissance: curling S-shaped scrolls soften the edges of the gable, with curved relieving arches over the windows and stone spheres on top.',
+ s:'<path d="M10 80V42c4 0 6-3 6-6h4v-8c3 0 4-2 4-4h3v-8h6v8h3c0 2 1 4 4 4v8h4c0 3 2 6 6 6v38"/><circle cx="12" cy="40" r="2"/><circle cx="48" cy="40" r="2"/><circle cx="30" cy="12" r="2"/>',ex:'singel-423'},
+{k:'step',n:'Step gable',d:'c. 1600–1665',t:'The gable climbs in steps like a staircase, often starting at first-floor level. The classic Golden Age front.',
+ s:'<path d="M10 80V40h5v-7h5v-7h5v-7h4v-5h2v5h4v7h5v7h5v7h5v40"/>',ex:'ozv-14'},
+{k:'pointed',n:'Pointed gable',d:'c. 1620–1720',t:'A simple pointed top, used mainly for warehouses, with semicircular window openings that were often shuttered.',
+ s:'<path d="M10 80V34l8-4 12-22 12 22 8 4v46"/><path d="M25 30a5 5 0 0 1 10 0v6H25z" stroke-width="1.4"/>',ex:'zandhoek-10'},
+{k:'neck',n:'Neck gable',d:'c. 1640–1770',t:'Two right angles form a raised "neck", with carved fruit or flowers in the corners. The first was designed by Philips Vingboons.',
+ s:'<path d="M10 80V40h10V16h20v24h10v40"/><path d="M14 40c0-5 3-8 6-8M46 40c0-5-3-8-6-8M24 16c0-3 3-5 6-6 3 1 6 3 6 6" stroke-width="1.3"/>',ex:'herengracht-168'},
+{k:'bell',n:'Bell gable',d:'c. 1660–1790',t:'Like a neck gable, but with rounded shoulders shaped like a bell. The 17th-century versions are usually lower.',
+ s:'<path d="M10 80V40c6 0 10-4 10-12 0-10 4-16 10-16s10 6 10 16c0 8 4 12 10 12v40"/>',ex:null},
+{k:'raised',n:'Raised cornice',d:'18th century',t:'A straight cornice instead of a gable, with a raised middle section holding the hatch for the hoist beam. Often richly decorated.',
+ s:'<path d="M8 80V32h14v-10h16v10h14v48"/><path d="M6 32h48M26 22v-4h8v4" stroke-width="1.4"/><rect x="26" y="25" width="8" height="5" stroke-width="1.2"/>',ex:'nh-99'},
+{k:'cornice',n:'Cornice façade',d:'19th century – c. 1920',t:'Sober fronts with a straight cornice and no sculpture. Gables went out of fashion around 1790.',
+ s:'<path d="M8 80V26h44v54"/><path d="M5 26h50M7 30h46" stroke-width="1.4"/>',ex:null}
+];
+
+const PUB=[
+{k:'medieval',n:'Medieval towers & gates',d:'c. 1300–1550',t:'Thick brick walls, few small openings and round or square towers built for defence. Many got decorative spires later, once the walls were no longer needed.',
+ s:'<path d="M18 80V30h24v50"/><path d="M18 30v-6h5v6h4v-6h6v6h4v-6h5v6" stroke-width="1.6"/><path d="M26 80v-9a4 4 0 0 1 8 0v9M29 42v8M29 58v6" stroke-width="1.6"/>'},
+{k:'gothic',n:'Gothic',d:'c. 1300–1570',t:'Pointed arches, tall windows and steep roofs. Churches were built to reach upwards and fill with light.',
+ s:'<path d="M8 80V40L30 10l22 30v40"/><path d="M23 72V52l7-11 7 11v20M15 72V56l3-5 3 5v16M39 72V56l3-5 3 5v16" stroke-width="1.5"/>'},
+{k:'renaissance',n:'Dutch Renaissance',d:'c. 1590–1640',t:'Red brick striped with bands of white stone, lively outlines, and lots of ornament. Hendrick de Keyser defined the Amsterdam version.',
+ s:'<path d="M10 80V40h5v-7h5v-7h5v-7h4v-5h2v5h4v7h5v7h5v7h5v40"/><path d="M10 48h40M10 60h40M10 72h40M20 34h20" stroke-width="1.2"/>'},
+{k:'classic',n:'Classicism',d:'c. 1630–1800',t:'Calm, symmetrical fronts borrowed from ancient Rome: columns or flat pilasters, triangular pediments and often pale sandstone. Later Neoclassicism follows the same ideas.',
+ s:'<path d="M6 80V36h48v44"/><path d="M4 36L30 20l26 16" /><path d="M13 36v44M47 36v44M22 46h6v10h-6zM32 46h6v10h-6zM22 64h6v16h-6zM32 64h6v10h-6z" stroke-width="1.4"/>'},
+{k:'revival',n:'19th-century Revival',d:'c. 1850–1910',t:'Architects borrowed from the past – Gothic, Renaissance or Baroque – often mixed together, with towers, turrets and rich decoration. Pierre Cuypers is the master of this style in Amsterdam.',
+ s:'<path d="M6 80V32l5-9 5 9v48M44 80V32l5-9 5 9v48M16 80V44h28v36"/><path d="M24 80V66a6 6 0 0 1 12 0v14M20 52h20" stroke-width="1.4"/>'},
+{k:'amschool',n:'Rationalism & Amsterdam School',d:'c. 1900–1940',t:'Berlage stripped away borrowed ornament and let brick speak for itself. The Amsterdam School that followed made brick expressive: curves, sculpture and craft woven into the wall.',
+ s:'<path d="M8 80V38c8-12 36-12 44 0v42"/><path d="M16 80V40M24 80V34M30 80V32M36 80V34M44 80V40" stroke-width="1.2"/>'},
+{k:'modern',n:'Modern & contemporary',d:'1950 – today',t:'Concrete, steel and glass, and bold new shapes that make no attempt to look old.',
+ s:'<path d="M6 80V34l48-14v60"/><path d="M6 48l48-10M6 62l48-8M22 30v50M38 25v55" stroke-width="1.2"/>'}
+];
+
+// ================= helpers =================
+const $=s=>document.querySelector(s);
+const R=Math.PI/180;
+const dist=(a,b)=>{const dLat=(b[0]-a[0])*R,dLng=(b[1]-a[1])*R,x=Math.sin(dLat/2)**2+Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin(dLng/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
+const bearing=(a,b)=>{const y=Math.sin((b[1]-a[1])*R)*Math.cos(b[0]*R),x=Math.cos(a[0]*R)*Math.sin(b[0]*R)-Math.sin(a[0]*R)*Math.cos(b[0]*R)*Math.cos((b[1]-a[1])*R);return (Math.atan2(y,x)/R+360)%360};
+const sdiff=(a,b)=>((a-b+540)%360)-180;
+const fmt=m=>m<1000?Math.round(m/5)*5+' m':(m/1000).toFixed(m<10000?1:0)+' km';
+const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const strip=s=>s?new DOMParser().parseFromString(String(s),'text/html').body.textContent.replace(/\s+/g,' ').trim():'';
-const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-const JUNK=/logo|icon|\bmap\b|kaart|flag|vlag|wapen|coat[_ ]of|plattegrond|floor[_ ]?plan|signature|locator|location|commons-|wiki|symbol|pictogram/i;
-function toImg(p){
-  const ii=p.imageinfo&&p.imageinfo[0];if(!ii||!/jpeg|png|webp/.test(ii.mime||''))return null;
-  const m=ii.extmetadata||{};
-  return {file:p.title,src:ii.thumburl||ii.url,w:ii.width||0,
-    desc:strip(m.ImageDescription&&m.ImageDescription.value).slice(0,220),
-    artist:strip(m.Artist&&m.Artist.value).slice(0,80),lic:strip(m.LicenseShortName&&m.LicenseShortName.value)};
-}
-async function commonsSearch(q){
-  const j=await getJ(CAPI+'action=query&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+II);
-  return Object.values((j.query&&j.query.pages)||{}).sort((a,c)=>a.index-c.index).map(toImg).filter(x=>x&&x.w>=400&&!JUNK.test(x.file))[0]||null;
-}
-async function articleImages(t){
-  const j=await getJ(WAPI+'action=query&redirects=1&titles='+encodeURIComponent(t)+'&generator=images&gimlimit=50'+II);
-  return Object.values((j.query&&j.query.pages)||{}).map(toImg).filter(x=>x&&x.w>=500&&!JUNK.test(x.file));
-}
-async function pageImage(t){
-  const j=await getJ(WAPI+'action=query&redirects=1&prop=pageimages&piprop=name&titles='+encodeURIComponent(t));
-  const p=Object.values((j.query&&j.query.pages)||{})[0];
-  return p&&p.pageimage?'File:'+p.pageimage.replace(/_/g,' '):null;
-}
-const photoCache=new Map();
-async function loadPhotos(b){
-  let data=photoCache.get(b.id);
-  if(!data){
-    const t=W[b.id];
-    const [art,pi,pois]=await Promise.all([
-      t?articleImages(t).catch(()=>[]):[],
-      t?pageImage(t).catch(()=>null):null,
-      Promise.all((POI[b.id]||[]).map(([q,cap])=>commonsSearch(q).then(x=>x&&Object.assign(x,{cap})).catch(()=>null)))
-    ]);
-    const poi=pois.filter(Boolean);
-    let hero=(pi&&art.find(a=>a.file===pi))||art[0]||null;
-    if(!hero)hero=await commonsSearch(b.n+' Amsterdam').catch(()=>null)||poi[0]||null;
-    const seen=new Set(hero?[hero.file]:[]),gal=[];
-    for(const x of [...poi,...art]){if(seen.has(x.file))continue;seen.add(x.file);gal.push(x);if(gal.length>=8)break}
-    data={hero,gal};
-    if(hero||gal.length)photoCache.set(b.id,data);
-  }
-  if(openId!==b.id)return;
-  const ph=document.getElementById('ph'),gl=document.getElementById('gal');
-  const credit=x=>[x.artist,x.lic].filter(Boolean).join(' · ')||'Wikimedia Commons';
-  if(ph){
-    if(data.hero){ph.innerHTML=`<img src="${esc(data.hero.src)}" alt="${esc(b.n)}"><figcaption>Photo: ${esc(credit(data.hero))}</figcaption>`;ph.onclick=()=>openLb(data.hero,b.n)}
-    else ph.innerHTML='<div class="phload">No photo available right now (needs an internet connection).</div>';
-  }
-  if(gl){
-    gl.innerHTML=data.gal.length?data.gal.map((x,i)=>`<figure data-i="${i}"><img src="${esc(x.src)}" alt="${esc(x.cap||x.desc||b.n)}" loading="lazy"><figcaption>${esc(x.cap||x.desc||b.n)}${x.cap&&x.desc?`<small>${esc(x.desc.slice(0,110))}</small>`:''}</figcaption></figure>`).join(''):'<div class="empty">No extra photos found.</div>';
-    gl.onclick=e=>{const f=e.target.closest('figure');if(f){const x=data.gal[+f.dataset.i];openLb(x,x.cap||b.n)}};
-  }
-}
-function openLb(x,title){
-  $('#lbi').src=x.src;$('#lbi').alt=title;$('#lbc').textContent=title;
-  $('#lbd').textContent=[x.desc,'Photo: '+([x.artist,x.lic].filter(Boolean).join(' · ')||'Wikimedia Commons')].filter(Boolean).join(' — ');
-  $('#lba').href='https://en.wikipedia.org/wiki/'+encodeURIComponent(x.file.replace(/ /g,'_'));
-  $('#lb').hidden=false;
-}
-const closeLb=()=>{$('#lb').hidden=true;$('#lbi').removeAttribute('src')};
-$('#lbx').addEventListener('click',closeLb);
-$('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbi')closeLb()});
+const getJ=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+const arrow=deg=>`<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${deg}deg)"><path d="M12 2 5 20l7-4 7 4z"/></svg>`;
+const fileUrl=(f,w)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3400)};
+const status=(m,busy)=>{const s=$('#status');if(!m){s.classList.remove('show');return}$('#statusT').textContent=m;s.classList.toggle('busy',!!busy);s.classList.add('show')};
+const GABLE='<svg class="gpin" viewBox="0 0 20 24"><path d="M2 23V11h2.5V8H7V5h2V2h2v3h2v3h2.5v3H18v12z" fill="COL" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const facSvg=(f,cls)=>`<svg class="${cls||'fbig'}" viewBox="0 0 60 84" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${f.s}${FAC.includes(f)&&f.k!=='wood'&&f.k!=='pointed'?WIN:''}</svg>`;
+const ALLF=[...FAC,...PUB];
+const yearOf=s=>{const m=String(s||'').match(/\b(1[0-9]{3}|20[0-2][0-9])\b/);return m?+m[1]:null};
+const RANGES={wood:[1200,1550],scroll:[1570,1600],step:[1600,1665],pointed:[1620,1720],neck:[1640,1770],bell:[1660,1790],raised:[1700,1800],cornice:[1800,1920],medieval:[1300,1550],gothic:[1300,1570],renaissance:[1590,1640],classic:[1630,1800],revival:[1850,1910],amschool:[1900,1940],modern:[1950,2100]};
 
+// ================= A10 ring (approximate) =================
+const A10=[[52.3893,4.8365],[52.3800,4.8372],[52.3700,4.8378],[52.3600,4.8380],[52.3520,4.8382],[52.3440,4.8360],[52.3395,4.8450],[52.3385,4.8600],[52.3380,4.8740],[52.3372,4.8900],[52.3345,4.9050],[52.3335,4.9150],[52.3365,4.9320],[52.3420,4.9480],[52.3500,4.9580],[52.3600,4.9640],[52.3710,4.9660],[52.3830,4.9630],[52.3920,4.9540],[52.3985,4.9380],[52.4010,4.9180],[52.4015,4.9000],[52.4000,4.8820],[52.3970,4.8680],[52.3930,4.8500]];
+const inA10=p=>{let c=false;for(let i=0,j=A10.length-1;i<A10.length;j=i++){const a=A10[i],b=A10[j];if(((a[0]>p[0])!==(b[0]>p[0]))&&(p[1]<(b[1]-a[1])*(p[0]-a[0])/(b[0]-a[0])+a[1]))c=!c}return c};
 
+// ================= map =================
+const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+if(dark)document.documentElement.classList.add('dark');
+const map=L.map('map',{zoomControl:false,minZoom:12,maxZoom:20,maxBounds:[[52.30,4.76],[52.44,5.04]],maxBoundsViscosity:.8}).setView([52.3722,4.8955],15);
+// Base maps. The Dutch government's map service (PDOK) is free, needs no key and is made for public use;
+// OpenStreetMap and CARTO are only used if PDOK can't be reached.
+const BASES={
+  grey:{n:'Map',u:'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png',o:{maxZoom:20,maxNativeZoom:19,attribution:'Map: <a href="https://www.pdok.nl">Kadaster / PDOK</a>'}},
+  aerial:{n:'Aerial photo',u:'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg',o:{maxZoom:20,maxNativeZoom:20,attribution:'Aerial photo: <a href="https://www.beeldmateriaal.nl">Beeldmateriaal Nederland</a> / PDOK'}},
+  osm:{n:'Street map',u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',o:{maxZoom:20,maxNativeZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},
+  carto:{n:'Street map',u:'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',o:{maxZoom:20,maxNativeZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}}
+};
+const FALLBACK={grey:'carto',carto:'osm',aerial:'grey',osm:null};
+let base=null,baseKey=null;
+function setBase(k,auto){
+  if(base)map.removeLayer(base);
+  baseKey=k;const b=BASES[k];let ok=0,bad=0;
+  base=L.tileLayer(b.u,Object.assign({},b.o,{crossOrigin:false})).addTo(map);
+  base.on('tileload',()=>ok++);
+  base.on('tileerror',()=>{bad++;if(!ok&&bad===6){const nx=FALLBACK[k];if(nx){setBase(nx,true)}else toast('The map can\'t load right now – check your internet connection.')}});
+  const c=map.getContainer();c.classList.remove('b-grey','b-aerial','b-osm');c.classList.add(k==='aerial'?'b-aerial':k==='grey'?'b-grey':'b-osm');
+  if(!auto)store.set('aw-base',k);
+  document.querySelectorAll('[name=base]').forEach(x=>x.checked=x.value===(k==='aerial'?'aerial':'grey'));
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a> · data <a href="https://www.wikidata.org">Wikidata</a>, <a href="https://monumentenregister.cultureelerfgoed.nl">RCE</a>, <a href="https://www.wikipedia.org">Wikipedia</a>');
+}
+setBase(store.get('aw-base')==='aerial'?'aerial':'grey',true);
+const ring=L.polygon(A10,{color:light('#46676b','#8fb3b6'),weight:1.5,dashArray:'5 6',fill:false,interactive:false}).addTo(map);
+function light(a,b){return dark?b:a}
+const canvas=L.canvas({padding:.4,tolerance:7});
+const lblZoom=()=>{map.getContainer().classList.toggle('nolbl',map.getZoom()<16);updateLayerVis()};
 
-// ---------- longer text (live from Wikipedia) ----------
-const textCache=new Map();
-const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function fits(b,title){
-  const t=norm(title);
-  const words=norm(b.n+' '+b.a).split(/[^a-z0-9]+/).filter(w=>w.length>=5&&!['amsterdam','house','building','museum','theatre','church','street'].includes(w));
-  return words.some(w=>t.includes(w));
+// ================= records =================
+// Every building is a record: {id, k:'hl'|'rm'|'wp', n, p:[lat,lng], ...}
+const ALL=[],BYID=new Map();
+const CELL=0.0015,GRID=new Map();
+const gk=(la,lo)=>Math.floor(la/CELL)+':'+Math.floor(lo/CELL);
+function addRec(r){if(BYID.has(r.id))return false;ALL.push(r);BYID.set(r.id,r);const k=gk(r.p[0],r.p[1]);let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(r);return true}
+function within(p,m,filter){
+  const la=Math.floor(p[0]/CELL),lo=Math.floor(p[1]/CELL),nl=Math.ceil(m/160)+1,no=Math.ceil(m/100)+1,out=[];
+  for(let i=-nl;i<=nl;i++)for(let j=-no;j<=no;j++){const a=GRID.get((la+i)+':'+(lo+j));if(!a)continue;for(const r of a){if(filter&&!filter(r))continue;const d=dist(p,r.p);if(d<=m)out.push({r,d})}}
+  return out.sort((a,b)=>a.d-b.d);
 }
-async function wikiText(lang,params){
-  const j=await getJ(`https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&prop=extracts&exintro=1&explaintext=1&exlimit=1&`+params);
-  const pg=Object.values((j.query&&j.query.pages)||{}).sort((a,c)=>(a.index||0)-(c.index||0))[0];
-  return pg&&pg.extract&&pg.extract.length>80?{lang,title:pg.title,text:pg.extract}:null;
-}
-async function loadText(b){
-  let d=textCache.get(b.id);
-  if(d===undefined){
-    d=null;
-    try{
-      if(W[b.id])d=await wikiText('en','titles='+encodeURIComponent(W[b.id]));
-      if(!d)for(const lang of ['en','nl']){
-        const r=await wikiText(lang,'generator=search&gsrlimit=1&gsrsearch='+encodeURIComponent(b.n+' Amsterdam'));
-        if(r&&fits(b,r.title)){d=r;break}
-      }
-    }catch(e){d=false}
-    if(d!==false)textCache.set(b.id,d);
-  }
-  if(openId!==b.id)return;
-  const el=document.getElementById('wk');if(!el)return;
-  if(d===false){el.innerHTML='<p class="wkm">Couldn\'t load more text – it needs an internet connection.</p>';return}
-  if(!d){el.innerHTML='<p class="wkm">No encyclopedia article found for this building yet – the sections above are the full story.</p>';return}
-  let t=d.text.trim();
-  if(t.length>2200){t=t.slice(0,2200);t=t.slice(0,Math.max(t.lastIndexOf('. ')+1,600))+' …'}
-  const url=`https://${d.lang}.wikipedia.org/wiki/${encodeURIComponent(d.title.replace(/ /g,'_'))}`;
-  el.innerHTML=t.split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')+
-    `<p class="wksrc">From Wikipedia${d.lang==='nl'?' (in Dutch)':''}: “${esc(d.title)}”, CC BY-SA. <a href="${esc(url)}" target="_blank" rel="noopener">Read the full article</a></p>`;
-}
+function nearest(p,n,filter){for(const m of [150,400,900,2000,5000,12000]){const o=within(p,m,filter);if(o.length>=n||m===12000)return o.slice(0,n)}}
+const visible=r=>r.k==='hl'||(r.k==='rm'&&$('#lyRm').checked)||(r.k==='wp'&&$('#lyWp').checked);
 
-// ---------- façade section + guide ----------
-function facSection(b){
-  const f=ALLF.find(x=>x.k===b.fa);
-  const set=f&&PUB.includes(f)?PUB:FAC,ends=set===PUB?['1300','today']:['1200','1920'];
-  const line=`<button class="facline" data-guide="${f?f.k:''}" aria-label="Open the façade style guide">${set.map(x=>`<span class="${f&&x.k===f.k?'on':''}">${facSvg(x,'fmini')}</span>`).join('')}</button>
-  <div class="facfoot"><span>${ends[0]}</span><span>Tap the timeline for all styles</span><span>${ends[1]}</span></div>`;
-  if(!f){
-    const note=b.faNote||'This guide doesn\'t record which gable type this front has. Compare it with the styles on the timeline below and see which one matches.';
-    return `<h3>Façade style</h3><div class="fac"><div class="facmain"><div><b>Which style is it?</b><p>${esc(note)}</p></div></div>${line}</div>`;
-  }
-  return `<h3>Façade style</h3><div class="fac"><div class="facmain">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p></div></div>${line}</div>`;
-}
-function openGuide(k){
-  const row=f=>{const ex=f.ex?B.find(b=>b.id===f.ex):null;const more=B.filter(b=>b.fa===f.k&&(!ex||b.id!==ex.id)).slice(0,4);
-    return `<li id="g-${f.k}" class="${f.k===k?'on':''}">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p><div class="gex">${[ex,...more].filter(Boolean).map(x=>`<button data-id="${x.id}">${esc(x.n)}</button>`).join('')}</div></div></li>`};
-  $('#guideRows').innerHTML=`<li class="gh">Canal-house fronts <small>styles and dates after the Amsterdam Canal Museum</small></li>${FAC.map(row).join('')}<li class="gh">Churches, towers & public buildings <small>broad architectural periods</small></li>${PUB.map(row).join('')}`;
-  $('#guide').classList.add('open');$('#guide').setAttribute('aria-hidden','false');
-  const sc=$('#guide .scroller'),el=k&&document.getElementById('g-'+k);sc.scrollTop=el?Math.max(0,el.offsetTop-sc.clientHeight/4):0;
-}
-$('#guideRows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){closeSheet('#guide');openInfo(b.dataset.id)}});
-$('#btnGuide').addEventListener('click',()=>openGuide(null));
-
-// ---------- list ----------
-let filt=null;
-$('#chips').innerHTML=`<button data-c="" aria-pressed="true">All</button><button data-c="jordaan" aria-pressed="false" style="--c:#4a6f9c"><i></i>Jordaan</button>`+Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="false" style="--c:${v.c}"><i></i>${esc(v.l)}</button>`).join('');
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.c||null;$('#chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderRows()});
-$('#q').addEventListener('input',renderRows);
-function renderRows(){
-  const q=$('#q').value.trim().toLowerCase();
-  const ref=me||map.getCenter&&[map.getCenter().lat,map.getCenter().lng];
-  const rows=B.filter(b=>(!filt||(filt==='jordaan'?b.j:b.c===filt))&&(!q||[b.n,b.a,b.by,b.st,b.now,b.then].join(' ').toLowerCase().includes(q)))
-    .map(b=>({b,d:dist(ref,b.p)})).sort((a,c)=>a.d-c.d);
-  $('#rows').innerHTML=rows.map(({b,d})=>{
-    const rot=me?(heading==null?bearing(me,b.p):sdiff(bearing(me,b.p),heading)):null;
-    return `<li><button data-id="${b.id}" style="--c:${CATS[b.c].c}"><i></i><span><b>${esc(b.n)}</b><small>${esc(b.st)} · ${esc(b.y)}</small></span><span class="d">${rot==null?'':arrow(rot)}${me?fmt(d):''}</span></button></li>`}).join('')||'<li style="padding:16px;color:var(--mute)">No matches.</li>';
-}
-$('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openInfo(b.dataset.id)});
-$('#btnList').addEventListener('click',()=>{renderRows();$('#list').classList.add('open');$('#list').setAttribute('aria-hidden','false')});
-
-// ---------- follow ----------
-function setFollow(){$('#btnFollow').classList.toggle('on',follow);$('#btnFollow').setAttribute('aria-pressed',String(follow))}
-$('#btnFollow').addEventListener('click',()=>{
-  if(!me){toast('Start live GPS first (or simulate a position).');return}
-  follow=!follow;setFollow();if(follow)map.setView(me,Math.max(map.getZoom(),17));
+// highlights
+const hlMarkers={};
+B.forEach(b=>{
+  b.k='hl';addRec(b);
+  const m=L.marker(b.p,{icon:L.divIcon({className:'',html:GABLE.replace('COL',CATS[b.c].c),iconSize:[20,24],iconAnchor:[10,22]}),title:b.n,keyboard:true,zIndexOffset:500}).addTo(map);
+  m.bindTooltip(b.n,{permanent:true,direction:'right',offset:[8,-10],className:'lbl'});
+  m.on('click',()=>openPage(b.id));hlMarkers[b.id]=m;
 });
-map.on('dragstart',()=>{if(follow){follow=false;setFollow()}});
+map.on('zoomend',lblZoom);
 
-// ---------- GPS ----------
+// monument dots (canvas)
+const rmLayer=L.layerGroup(),wpLayer=L.layerGroup();
+const dotR=()=>{const z=map.getZoom();return z>=18?6:z>=17?5:z>=16?4:3.2};
+function dotFor(r){
+  const c=r.k==='rm'?light('#5f6d70','#a3b2b4'):light('#7d6a8a','#b7a6c4');
+  const m=L.circleMarker(r.p,{renderer:canvas,radius:dotR(),color:light('#ffffff','#151c1e'),weight:1,fillColor:c,fillOpacity:.9});
+  m.on('click',()=>openPage(r.id));r.m=m;return m;
+}
+function updateLayerVis(){
+  const z=map.getZoom(),show=z>=14;
+  [[rmLayer,'#lyRm'],[wpLayer,'#lyWp']].forEach(([l,cb])=>{const on=show&&$(cb).checked;if(on&&!map.hasLayer(l))l.addTo(map);if(!on&&map.hasLayer(l))map.removeLayer(l)});
+  const r=dotR();[rmLayer,wpLayer].forEach(l=>l.eachLayer(m=>m.setRadius(r)));
+  $('#zoomhint').classList.toggle('show',!show&&ALL.length>B.length);
+}
+document.querySelectorAll('[name=base]').forEach(x=>x.addEventListener('change',()=>{if(x.checked)setBase(x.value)}));
+$('#lyRm').addEventListener('change',updateLayerVis);$('#lyWp').addEventListener('change',updateLayerVis);
+$('#lyA10').addEventListener('change',e=>e.target.checked?ring.addTo(map):map.removeLayer(ring));
+
+// ================= loading every monument inside the A10 =================
+const BOX='bd:serviceParam wikibase:cornerSouthWest "Point(4.830 52.330)"^^geo:wktLiteral . bd:serviceParam wikibase:cornerNorthEast "Point(4.970 52.406)"^^geo:wktLiteral .';
+const Q_RM=`SELECT ?item ?l ?c ?img ?rm ?en ?nl WHERE { SERVICE wikibase:box { ?item wdt:P625 ?c . ${BOX} } ?item wdt:P359 ?rm . OPTIONAL { ?item rdfs:label ?l . FILTER(LANG(?l)="nl") } OPTIONAL { ?item wdt:P18 ?img } OPTIONAL { ?en schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> } OPTIONAL { ?nl schema:about ?item ; schema:isPartOf <https://nl.wikipedia.org/> } }`;
+const Q_WP=`SELECT ?item ?l ?c ?img ?en ?nl WHERE { SERVICE wikibase:box { ?item wdt:P625 ?c . ${BOX} } ?nl schema:about ?item ; schema:isPartOf <https://nl.wikipedia.org/> . ?item wdt:P31 ?t . VALUES ?t { wd:Q41176 wd:Q3947 wd:Q16970 wd:Q33506 wd:Q24354 wd:Q1021645 wd:Q11303 wd:Q11755880 wd:Q27686 wd:Q1244442 wd:Q181623 wd:Q38720 wd:Q12518 wd:Q1060829 wd:Q16917 wd:Q55488 wd:Q41253 wd:Q32815 wd:Q34627 wd:Q16560 wd:Q7075 wd:Q13402009 wd:Q811979 wd:Q44539 wd:Q57821 } MINUS { ?item wdt:P359 [] } MINUS { ?item wdt:P576 [] } OPTIONAL { ?item rdfs:label ?l . FILTER(LANG(?l)="nl") } OPTIONAL { ?item wdt:P18 ?img } OPTIONAL { ?en schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> } }`;
+const wikiTitle=u=>u?decodeURIComponent(u.split('/wiki/')[1]||'').replace(/_/g,' '):'';
+async function sparql(q,label){
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),75000);
+  const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{headers:{Accept:'application/sparql-results+json'},signal:ac.signal}).finally(()=>clearTimeout(tm));
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  // show real progress: bytes received
+  const rd=r.body&&r.body.getReader?r.body.getReader():null;
+  if(!rd)return r.json();
+  const parts=[];let got=0,last=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    if(got-last>200000){last=got;status(`${label} · ${(got/1048576).toFixed(1)} MB received`,true)}}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+  return JSON.parse(new TextDecoder().decode(all));
+}
+function parseRows(j,k){
+  const out=new Map();
+  for(const b of j.results.bindings){
+    const id=b.item.value.split('/').pop();
+    const m=/Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value);if(!m)continue;
+    const p=[+(+m[2]).toFixed(6),+(+m[1]).toFixed(6)];if(!inA10(p))continue;
+    let r=out.get(id);
+    if(!r){r={id,k,n:b.l?b.l.value:'',p,img:'',en:'',nl:'',rm:b.rm?b.rm.value:''};out.set(id,r)}
+    if(!r.img&&b.img)r.img=decodeURIComponent(b.img.value.split('/').pop());
+    if(!r.en&&b.en)r.en=wikiTitle(b.en.value);
+    if(!r.nl&&b.nl)r.nl=wikiTitle(b.nl.value);
+  }
+  return [...out.values()].map(r=>{if(!r.n)r.n=r.rm?'Rijksmonument '+r.rm:id;return r});
+}
+const pack=a=>a.map(r=>[r.id,r.p[0],r.p[1],r.n,r.img,r.en,r.nl,r.rm]);
+const unpack=(a,k)=>a.map(x=>({id:x[0],k,p:[x[1],x[2]],n:x[3],img:x[4],en:x[5],nl:x[6],rm:x[7]}));
+function addSet(list,layer){
+  let n=0;
+  for(const r of list){
+    // skip a dot that sits on top of a hand-written highlight
+    if(within(r.p,18,x=>x.k==='hl').length)continue;
+    if(addRec(r)){layer.addLayer(dotFor(r));n++}
+  }
+  return n;
+}
+const CK='aw-rm-v2',CK2='aw-wp-v2',MAXAGE=1000*60*60*24*21;
+async function loadAll(){
+  let c=store.get(CK);
+  if(c&&Date.now()-c.t<MAXAGE){addSet(unpack(c.d,'rm'),rmLayer)}
+  else{
+    status('Loading national monuments…',true);
+    try{const j=await sparql(Q_RM,'Loading national monuments');const list=parseRows(j,'rm');addSet(list,rmLayer);store.set(CK,{t:Date.now(),d:pack(list)})}
+    catch(e){status('');await fallbackWiki();return done()}
+  }
+  let c2=store.get(CK2);
+  if(c2&&Date.now()-c2.t<MAXAGE)addSet(unpack(c2.d,'wp'),wpLayer);
+  else{
+    try{status('Loading other notable buildings (can take a minute)…',true);const j=await sparql(Q_WP,'Loading other notable buildings');const list=parseRows(j,'wp');addSet(list,wpLayer);store.set(CK2,{t:Date.now(),d:pack(list)})}catch(e){}
+  }
+  done();
+  function done(){
+    const nr=ALL.filter(r=>r.k==='rm').length,nw=ALL.filter(r=>r.k==='wp').length;
+    $('#cntRm').textContent=nr.toLocaleString('en');$('#cntWp').textContent=nw.toLocaleString('en');
+    $('#browseSub').textContent=`${ALL.length.toLocaleString('en')} buildings inside the A10 ring`;
+    status(`${ALL.length.toLocaleString('en')} buildings inside the A10`);setTimeout(()=>status(''),3500);
+    updateLayerVis();scheduleUpdate();
+    const h=location.hash.slice(1);if(h&&BYID.has(h)&&!openId)openPage(h,true);
+  }
+}
+// Backup if Wikidata can't be reached: Wikipedia articles with a location, in a grid over the ring
+async function fallbackWiki(){
+  status('Loading buildings from Wikipedia…',true);
+  const pts=[];for(let la=52.338;la<=52.400;la+=0.016)for(let lo=4.842;lo<=4.962;lo+=0.024)pts.push([la,lo]);
+  const list=[];
+  for(const lang of ['nl','en'])for(const p of pts){
+    try{const j=await getJ(`https://${lang}.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${p[0]}|${p[1]}&gsradius=1500&gslimit=500&format=json&origin=*`);
+      for(const g of (j.query&&j.query.geosearch)||[]){const pp=[g.lat,g.lon];if(!inA10(pp))continue;list.push({id:lang+'-'+g.pageid,k:'wp',n:g.title,p:pp,img:'',en:lang==='en'?g.title:'',nl:lang==='nl'?g.title:'',rm:''})}
+    }catch(e){}
+  }
+  addSet(list,wpLayer);
+  $('#lyWp').closest('label').firstChild.nextSibling.textContent=' Places from Wikipedia ';
+}
+
+// ================= search =================
+let sres=[],sact=-1;
+function search(q){
+  const t=norm(q).trim();if(t.length<2)return [];
+  const words=t.split(/\s+/);
+  const res=[];
+  for(const r of ALL){
+    const hay=r._h||(r._h=norm([r.n,r.a,r.by,r.st,r.en,r.nl].filter(Boolean).join(' ')));
+    if(words.every(w=>hay.includes(w))){
+      let s=r.k==='hl'?0:r.k==='wp'?1:2;if(norm(r.n).startsWith(t))s-=.5;res.push({r,s})}
+    if(res.length>600)break;
+  }
+  const ref=me||[map.getCenter().lat,map.getCenter().lng];
+  res.forEach(o=>o.d=dist(ref,o.r.p));
+  return res.sort((a,b)=>a.s-b.s||a.d-b.d).slice(0,30);
+}
+const kindLabel=r=>r.k==='hl'?CATS[r.c].l:r.k==='rm'?'National monument':'Notable building';
+function thumb(r){
+  if(r.img)return `<span class="th" style="background-image:url('${esc(fileUrl(r.img,120))}')"></span>`;
+  const col=r.k==='hl'?CATS[r.c].c:'currentColor';
+  return `<span class="th"><svg viewBox="0 0 20 24"><path d="M2 23V11h2.5V8H7V5h2V2h2v3h2v3h2.5v3H18v12z" fill="${col}" opacity="${r.k==='hl'?1:.35}"/></svg></span>`;
+}
+function rowHTML(r,d,tag){return `<${tag||'li'}><button class="rowbtn" data-id="${esc(r.id)}">${thumb(r)}<span class="rt"><b>${esc(r.n)}</b><small>${esc(r.k==='hl'?r.a:kindLabel(r))}</small></span>${d!=null?`<span class="rd num">${fmt(d)}</span>`:''}</button></${tag||'li'}>`}
+function renderResults(){
+  const q=$('#q').value;$('#qx').classList.toggle('show',!!q);
+  if(norm(q).trim().length<2){$('#results').classList.remove('show');return}
+  sres=search(q);sact=-1;
+  $('#results').innerHTML=sres.length?sres.map(o=>rowHTML(o.r,o.d)).join(''):`<li class="empty">No buildings match “${esc(q)}”. Try a street name or an architect.</li>`;
+  $('#results').classList.add('show');
+}
+$('#q').addEventListener('input',renderResults);
+$('#q').addEventListener('focus',renderResults);
+$('#q').addEventListener('keydown',e=>{
+  const bs=[...$('#results').querySelectorAll('button')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sact=Math.max(0,Math.min(bs.length-1,sact+(e.key==='ArrowDown'?1:-1)));bs.forEach((b,i)=>b.classList.toggle('act',i===sact));bs[sact]&&bs[sact].scrollIntoView({block:'nearest'})}
+  if(e.key==='Enter'){const b=bs[sact<0?0:sact];if(b)b.click()}
+  if(e.key==='Escape'){$('#q').blur();$('#results').classList.remove('show')}
+});
+$('#qx').addEventListener('click',()=>{$('#q').value='';renderResults();$('#q').focus()});
+$('#results').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;$('#results').classList.remove('show');$('#q').blur();const r=BYID.get(b.dataset.id);map.setView(r.p,Math.max(map.getZoom(),17));openPage(r.id)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#searchbox'))$('#results').classList.remove('show')});
+
+// ================= me: GPS, compass, simulation =================
+let me=null,acc=null,heading=null,sim=false,follow=false,live=false,watchId=null,compassOn=false;
+const meIcon=L.divIcon({className:'',iconSize:[120,120],iconAnchor:[60,60],html:`<div class="me" id="meEl"><svg class="cone off" id="cone" viewBox="0 0 120 120"><defs><radialGradient id="g" cx="60" cy="60" r="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3f6f8f" stop-opacity=".5"/><stop offset="1" stop-color="#3f6f8f" stop-opacity="0"/></radialGradient></defs><path d="M60 60 L39 3 A60 60 0 0 1 81 3 Z" fill="url(#g)"/></svg><span class="dot"></span></div>`});
+let meMarker=null,accCircle=null;
+function placeMe(){
+  if(!me)return;
+  if(!meMarker){meMarker=L.marker(me,{icon:meIcon,interactive:false,zIndexOffset:1000}).addTo(map);accCircle=L.circle(me,{radius:acc||10,color:'#3f6f8f',weight:1,fillOpacity:.07,interactive:false}).addTo(map)}
+  meMarker.setLatLng(me);accCircle.setLatLng(me).setRadius(acc||10);
+  const el=document.getElementById('meEl');if(el)el.classList.toggle('sim',sim);
+  if(follow)map.panTo(me,{animate:true});
+  scheduleUpdate();
+}
+let raf=0;
+function scheduleUpdate(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const c=document.getElementById('cone');if(c){c.classList.toggle('off',heading==null);if(heading!=null)c.style.transform=`rotate(${heading}deg)`}updateAhead();if(openId)updateRel();if($('#browse').classList.contains('open')&&tab==='near')renderRows()})}
+
+let hotId=null,hotRing=null;
+function relWord(p){
+  const br=bearing(me,p);if(heading==null)return 'to the '+compass(br);
+  const d=sdiff(br,heading),a=Math.abs(d);
+  if(a<=25)return 'straight ahead';if(a>=155)return 'behind you';
+  return (a<70?'ahead to your ':a<115?'to your ':'behind, to your ')+(d>0?'right':'left');
+}
+function updateAhead(){
+  const box=$('#ahead');
+  if(!me){box.classList.remove('show');setHot(null);return}
+  let best=null;
+  const cand=within(me,250,visible);
+  if(heading!=null)for(const {r,d} of cand){
+    const df=Math.abs(sdiff(bearing(me,r.p),heading));
+    if(d>25&&df>22)continue;
+    const s=d*(1+df/14)*(r.k==='hl'?.6:r.en||r.nl?.8:1);
+    if(!best||s<best.s)best={r,d,s};
+  }
+  const pick=best||(cand[0]?{r:cand[0].r,d:cand[0].d}:null)||(nearest(me,1,visible)[0]||null);
+  if(!pick||pick.d>3000){box.classList.remove('show');setHot(null);return}
+  const r=pick.r;
+  $('#aheadK').textContent=best?(pick.d<25?'You are right here':'In front of you'):(heading==null?'Nearest building':'Nearest – turn to face it');
+  $('#aheadN').textContent=r.n;
+  $('#aheadD').textContent=fmt(pick.d)+' · '+kindLabel(r)+(best?'':' · '+relWord(r.p));
+  box.dataset.id=r.id;box.classList.add('show');
+  setHot(best?r.id:null);
+}
+function setHot(id){
+  if(id===hotId)return;
+  if(hotId&&hlMarkers[hotId])hlMarkers[hotId].getElement()?.querySelector('.gpin')?.classList.remove('hot');
+  if(hotRing){map.removeLayer(hotRing);hotRing=null}
+  hotId=id;if(!id)return;
+  if(hlMarkers[id])hlMarkers[id].getElement()?.querySelector('.gpin')?.classList.add('hot');
+  else{const r=BYID.get(id);hotRing=L.circleMarker(r.p,{radius:11,color:'#3f6f8f',weight:2.5,fill:false,interactive:false}).addTo(map)}
+}
+$('#ahead').addEventListener('click',()=>{const id=$('#ahead').dataset.id;if(id)openPage(id)});
+
 function onPos(p){
   if(sim)return;
   me=[p.coords.latitude,p.coords.longitude];acc=p.coords.accuracy;
-  if(!compassOn&&p.coords.heading!=null&&!isNaN(p.coords.heading)&&(p.coords.speed||0)>0.7){heading=p.coords.heading}
-  if(!placeMe.first){placeMe.first=1;const d=dist(me,[52.3722,4.8955]);
-    if(d>6000)toast(`You're ${fmt(d)} from the centre – the map will follow you once you're here.`);
+  if(!compassOn&&p.coords.heading!=null&&!isNaN(p.coords.heading)&&(p.coords.speed||0)>0.7)heading=p.coords.heading;
+  if(!onPos.first){onPos.first=1;
+    if(!inA10(me))toast(`You're outside the A10 ring – the map will follow you once you're inside.`);
     else{follow=true;setFollow();map.setView(me,17)}}
   placeMe();
 }
-function onErr(e){
-  const msg=e.code===1?'Location permission was refused. Allow location for this site in your browser settings.':e.code===3?'Still looking for GPS…':'Location unavailable right now.';
-  toast(msg);
-}
-
-// ---------- compass ----------
+function onErr(e){toast(e.code===1?'Location is turned off for this site. Allow location in your browser settings, then tap Start walk again.':e.code===3?'Still looking for a GPS signal…':'Your location is not available right now.')}
 let sx=0,sy=0,has=false;
 function onOri(e){
   let h=null;
   if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
-  else if(e.absolute&&e.alpha!=null)h=360-e.alpha;
-  else return;
-  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
-  h=(h+so+360)%360;
+  else if(e.absolute&&e.alpha!=null)h=360-e.alpha;else return;
+  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(h+so+360)%360;
   const c=Math.cos(h*R),s=Math.sin(h*R);
   if(!has){sx=c;sy=s;has=true}else{sx=sx*.75+c*.25;sy=sy*.75+s*.25}
   heading=(Math.atan2(sy,sx)/R+360)%360;compassOn=true;
@@ -945,51 +975,367 @@ function onOri(e){
   scheduleUpdate();
 }
 async function startCompass(){
-  try{
-    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-      const r=await DeviceOrientationEvent.requestPermission();
-      if(r!=='granted'){toast('Compass permission refused – direction will come from GPS while you walk.');return}
-    }
-  }catch(err){toast('Compass not available – direction will come from GPS while you walk.');return}
-  if('ondeviceorientationabsolute' in window)addEventListener('deviceorientationabsolute',onOri,true);
-  else addEventListener('deviceorientation',onOri,true);
-  setTimeout(()=>{if(!compassOn)toast('No compass reading yet. If it stays off, wave the phone in a figure-8 to calibrate.')},4000);
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){toast('Compass access was refused – the direction will come from GPS while you walk.');return}}}
+  catch(err){toast('No compass on this device – the direction will come from GPS while you walk.');return}
+  addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',onOri,true);
+  setTimeout(()=>{if(!compassOn&&live)toast('No compass reading yet. Move your phone in a figure-8 to calibrate it.')},4500);
 }
-
-$('#start').addEventListener('click',async()=>{
-  if(live){ // stop
+$('#start').addEventListener('click',()=>{
+  if(live){
     if(watchId!=null)navigator.geolocation.clearWatch(watchId);watchId=null;live=false;
     removeEventListener('deviceorientationabsolute',onOri,true);removeEventListener('deviceorientation',onOri,true);
     compassOn=false;has=false;if(!sim)heading=null;
-    $('#start').classList.remove('live');$('#startT').textContent='Start live GPS + compass';scheduleUpdate();return;
+    $('#start').classList.remove('live');$('#startT').textContent='Start walk';scheduleUpdate();return;
   }
-  if(!window.isSecureContext){toast('GPS needs the page to be opened over https.');}
-  startCompass(); // must run inside the tap for iPhone permission
-  if(!navigator.geolocation){toast('This browser has no GPS access.');return}
+  startCompass();
+  if(!navigator.geolocation){toast('This browser has no access to your location.');return}
   sim=false;$('#simrow').classList.remove('show');$('#btnSim').classList.remove('on');
   watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
-  live=true;$('#start').classList.add('live');$('#startT').textContent='Live · tap to stop';
+  live=true;$('#start').classList.add('live');$('#startT').textContent='Walking · tap to stop';
   toast('Hold your phone flat and point it at a building.');
 });
-
-// ---------- simulate (for testing at home) ----------
+function setFollow(){$('#btnFollow').classList.toggle('on',follow);$('#btnFollow').setAttribute('aria-pressed',String(follow))}
+$('#btnFollow').addEventListener('click',()=>{if(!me){toast('Start a walk first, or use the pin button to choose where you stand.');return}follow=!follow;setFollow();if(follow)map.setView(me,Math.max(map.getZoom(),17))});
+map.on('dragstart',()=>{if(follow){follow=false;setFollow()}});
 let simArm=false;
-function showSimVal(){const v=+$('#simdeg').value;$('#simval').textContent=v+'° '+compass(v)}
-$('#btnSim').addEventListener('click',()=>{
-  simArm=true;$('#btnSim').classList.add('on');
-  toast('Tap the map where you want to "stand".');
-});
+const showSimVal=()=>{const v=+$('#simdeg').value;$('#simval').textContent=v+'° '+compass(v)};
+$('#btnSim').addEventListener('click',()=>{simArm=!simArm;$('#btnSim').classList.toggle('on',simArm);if(simArm)toast('Tap the map where you want to stand.')});
 map.on('click',e=>{
-  if(!simArm)return;simArm=false;sim=true;
-  me=[e.latlng.lat,e.latlng.lng];acc=8;
-  if(!compassOn){heading=+$('#simdeg').value}
+  if(!simArm)return;simArm=false;$('#btnSim').classList.remove('on');sim=true;
+  me=[e.latlng.lat,e.latlng.lng];acc=8;if(!compassOn)heading=+$('#simdeg').value;
   $('#simrow').classList.add('show');showSimVal();placeMe();
-  toast(compassOn?'Simulated position set – your real compass still turns the view.':'Simulated position set – drag the slider to turn.');
+  toast(compassOn?'Position set – turn your phone to look around.':'Position set – drag the slider to turn.');
 });
 $('#simdeg').addEventListener('input',()=>{showSimVal();if(sim&&!compassOn){heading=+$('#simdeg').value;scheduleUpdate()}});
 
-// open from link
-if(location.hash.length>1&&B.some(b=>b.id===location.hash.slice(1)))openInfo(location.hash.slice(1),true);
+// ================= sheets =================
+function openSheet(id){
+  for(const s of ['#info','#browse','#guide'])if(s!=='#'+id)closeSheet(s);
+  const s=$('#'+id);s.classList.add('open');s.setAttribute('aria-hidden','false');
+}
+function closeSheet(sel){const s=$(sel);s.classList.remove('open');s.setAttribute('aria-hidden','true')}
+document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',()=>{const id=x.closest('.sheet').id;id==='info'?closeInfo():closeSheet('#'+id)}));
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target===$('#q'))return;if(!$('#lb').hidden)closeLb();else if(openId)closeInfo();else{closeSheet('#browse');closeSheet('#guide')}});
+
+// ================= building page =================
+let openId=null,pushed=false,selRing=null;
+function openPage(id,fromHash){
+  const r=BYID.get(id);if(!r)return;
+  const wasOpen=!!openId&&location.hash.length>1;
+  openId=id;
+  if(selRing)map.removeLayer(selRing);
+  selRing=L.circleMarker(r.p,{radius:14,color:light('#1e2b2f','#e6ebea'),weight:2,fill:false,interactive:false,dashArray:'3 3'}).addTo(map);
+  const el=$('#infoBody');
+  el.innerHTML=r.k==='hl'?hlHTML(r):rmHTML(r,null);
+  el.scrollTop=0;
+  $('#info').style.setProperty('--c',r.k==='hl'?CATS[r.c].c:light('#5f6d70','#a3b2b4'));
+  updateRel();
+  openSheet('info');
+  if(r.k==='hl'){loadPhotos(r);loadText(r,W[r.id]?{en:W[r.id]}:null)}
+  else loadDetails(r);
+  if(!fromHash&&location.hash!=='#'+id){if(wasOpen)history.replaceState(null,'','#'+id);else{location.hash=id;pushed=true}}
+}
+function closeInfo(){
+  closeSheet('#info');openId=null;if(selRing){map.removeLayer(selRing);selRing=null}
+  if(location.hash){if(pushed){pushed=false;history.back()}else history.replaceState(null,'',location.pathname+location.search)}
+}
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&BYID.has(id))openPage(id,true);else if(openId){pushed=false;closeSheet('#info');openId=null;if(selRing){map.removeLayer(selRing);selRing=null}}});
+
+function updateRel(){
+  const el=document.getElementById('rel');if(!el)return;const r=BYID.get(openId);
+  if(!me){el.innerHTML=`${arrow(0)}<span>Start a walk to see how far away it is and which way to look.</span>`;el.querySelector('svg').style.opacity=.35;return}
+  const br=bearing(me,r.p);el.innerHTML=`${arrow(heading==null?br:sdiff(br,heading))}<span class="num">${fmt(dist(me,r.p))} · ${esc(relWord(r.p))}</span>`;
+}
+const factsHTML=list=>{const f=list.filter(x=>x[1]);if(!f.length)return '';return `<div class="facts">${f.map((x,i)=>`<div class="${i===f.length-1&&f.length%2?'w':''}"><small>${esc(x[0])}</small><span>${esc(x[1])}</span></div>`).join('')}</div>`};
+const sect=(h,body)=>body?`<h3>${esc(h)}</h3>${body}`:'';
+const bul=a=>a&&a.length?`<ul class="bul">${a.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
+function headHTML(r,kind,addr,lede){
+  return `<div class="head"><div class="kind"><i></i>${esc(kind)}${r.j?' · Jordaan':''}</div><h2>${esc(r.n)}</h2><div class="addr">${esc(addr||'')}</div><div class="rel" id="rel"></div>${lede?`<p class="lede">${esc(lede)}</p>`:''}</div>`;
+}
+function nearHTML(r){
+  const list=nearest(r.p,7,x=>x.id!==r.id&&visible(x));
+  return `<ul class="near">${list.map(o=>rowHTML(o.r,o.d)).join('')}</ul>`;
+}
+function linksHTML(items){return `<div class="links">${items.filter(Boolean).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>`}
+const dirLink=r=>['Walking directions',`https://www.google.com/maps/dir/?api=1&destination=${r.p[0]},${r.p[1]}&travelmode=walking`];
+
+function facSection(fa,year,styleText,note){
+  const f=ALLF.find(x=>x.k===fa);
+  const set=f&&PUB.includes(f)?PUB:FAC,ends=set===PUB?['1300','today']:['1200','1920'];
+  const line=`<button class="facline" data-guide="${f?f.k:''}" aria-label="Open the façade style guide">${set.map(x=>`<span class="${f&&x.k===f.k?'on':''}">${facSvg(x,'fmini')}</span>`).join('')}</button><div class="facfoot"><span>${ends[0]}</span><span>Tap the timeline for every style</span><span>${ends[1]}</span></div>`;
+  let era='';
+  if(year&&!f&&!note){const hits=ALLF.filter(x=>year>=RANGES[x.k][0]&&year<=RANGES[x.k][1]);if(hits.length)era=`<div class="era">${hits.map(x=>`<button data-guide="${x.k}">${esc(x.n)}</button>`).join('')}</div>`}
+  if(!f){
+    const t=styleText?`Recorded style: ${styleText}.`:'';
+    const tip=year?`Built around ${year}. These styles were in fashion then – compare them with what you see:`:(note||'Which style is it? Compare the front with the timeline below.');
+    return `<h3>Façade style</h3><div class="fac"><div class="facmain"><div>${t?`<b>${esc(styleText)}</b>`:''}<p>${esc(note||tip)}</p>${era}</div></div>${line}</div>`;
+  }
+  return `<h3>Façade style</h3><div class="fac"><div class="facmain">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p></div></div>${line}</div>`;
+}
+
+// ---- hand-written highlights ----
+function hlHTML(b){
+  const cat=CATS[b.c],bf=BF[b.id];
+  return `<figure class="ph" id="ph"><div class="phload">Loading photo…</div></figure>
+  ${headHTML(b,cat.l,b.a)}
+  <div class="body">
+    ${factsHTML([['Built',b.y],['Architect',b.by!=='—'?b.by:''],['Style',b.st],['Originally',b.then],['Today',b.now]])}
+    ${facSection(b.fa,b.fa?null:yearOf(b.y),'',b.faNote)}
+    ${bf?sect('Built for',`<p>${esc(bf.u)}</p>`)+sect('Clues to its original use',bul(bf.cl)):''}
+    ${sect('The story',b.s.map(t=>`<p>${esc(t)}</p>`).join(''))}
+    ${sect('Did you know?',bul(DK[b.id]))}
+    ${sect('Look for',`<p class="look">${esc(b.lk)}</p>`)}
+    <h3>Points of interest</h3><div class="gal" id="gal"><span class="wait">Loading photos…</span></div>
+    <h3>More about this building</h3><div id="wk"><p class="wait">Loading…</p></div>
+    <h3>Nearby</h3>${nearHTML(b)}
+    ${linksHTML([['Wikipedia','https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(b.n+' Amsterdam')],dirLink(b)])}
+    <p class="note">Written for this map from public histories. Photos and longer text load live from Wikimedia Commons and Wikipedia – tap a photo for its photographer and licence. Map positions are approximate.</p>
+  </div>`;
+}
+
+// ---- monuments and other buildings (live from Wikidata) ----
+function rmHTML(r,d){
+  const img=d&&d.img||r.img;
+  const ph=img?`<figure class="ph" id="ph" data-file="${esc(img)}"><img src="${esc(fileUrl(img,1000))}" alt="${esc(r.n)}"><figcaption>Photo: Wikimedia Commons – tap for credits</figcaption></figure>`:`<figure class="ph none" id="ph"></figure>`;
+  if(!d)return `${ph}${headHTML(r,kindLabel(r),'')}<div class="body"><p class="wait">Loading details…</p><h3>Nearby</h3>${nearHTML(r)}</div>`;
+  const yr=d.year,reg=d.reg,gab=(d.gables||[]);
+  const fa=gab[0]||styleToFac(d.styles);
+  const t=[];
+  if(d.type.length)t.push(`${cap(d.type.join(', '))}${yr?`, built ${d.yearText}`:''}${d.arch.length?` to a design by ${d.arch.join(' and ')}`:''}.`);
+  else if(yr)t.push(`Built ${d.yearText}${d.arch.length?` to a design by ${d.arch.join(' and ')}`:''}.`);
+  if(d.occ.length)t.push(`Used by ${d.occ.join(', ')}.`);
+  if(d.events.length)t.push(`Events here: ${d.events.join(', ')}.`);
+  if(!t.length&&reg&&reg.fn.length)t.push(`Built as a ${norm(fnEn(reg.fn[0]).replace(/ \(.*$/,''))}${yr?` around ${yr}`:''}${reg.ins?`, and listed as a national monument in ${reg.ins.slice(0,4)}`:''}.`);
+  return `${ph}${headHTML(r,kindLabel(r),d.addr&&norm(d.addr).indexOf(norm(r.n))!==0?d.addr:(d.hood?'In '+d.hood:''),d.desc&&!(d.type[0]&&norm(d.desc).startsWith(norm(d.type[0])))?cap(d.desc):'')}
+  <div class="body">
+    ${t.length?`<p>${esc(t.join(' '))}</p>`:''}
+    ${factsHTML([['Built',d.yearText+(d.yearFromReg?' (from the register)':'')],['Original use',reg&&reg.fn.length?reg.fn.map(fnEn).join(', '):''],['Listed as monument',reg&&reg.ins?fmtDate(reg.ins):''],['Architect',d.arch.join(', ')],['Style',d.styles.join(', ')],['Type',cap(d.type.join(', '))],['Address',d.addr],['Neighbourhood',d.hood],['Heritage status',d.her.join(', '),1],['Monument number',r.rm||d.rm],['Height',d.height],['Occupant',d.occ.join(', '),1]])}
+    ${facSection(fa,fa?null:yr,d.styles.join(', '))}
+    ${gab.length>1?`<div class="era">${gab.slice(1).map(k=>{const f=ALLF.find(x=>x.k===k);return `<button data-guide="${k}">Also: ${esc(f.n)}</button>`}).join('')}</div>`:''}
+    ${reg&&reg.oms?`<h3>Official description</h3><p class="oms" lang="nl">${esc(reg.oms)}</p><p class="src">From the national monument register (Rijksmonumentenregister), in Dutch. <a href="https://translate.google.com/?sl=nl&tl=en&op=translate&text=${encodeURIComponent(reg.oms.slice(0,1800))}" target="_blank" rel="noopener">Translate to English</a></p>`:''}
+    <h3>${r.en||r.nl||d.en||d.nl?'About this building':'More about this building'}</h3><div id="wk"><p class="wait">Loading…</p></div>
+    ${d.cat?`<h3>Photos</h3><div class="gal" id="gal"><span class="wait">Loading photos…</span></div>`:''}
+    <h3>Nearby</h3>${nearHTML(r)}
+    ${linksHTML([(r.rm||d.rm)&&['Monument register',`https://monumentenregister.cultureelerfgoed.nl/monumenten/${encodeURIComponent(r.rm||d.rm)}`],(d.en||r.en)&&['Wikipedia',`https://en.wikipedia.org/wiki/${encodeURIComponent((d.en||r.en).replace(/ /g,'_'))}`],!(d.en||r.en)&&(d.nl||r.nl)&&['Wikipedia (Dutch)',`https://nl.wikipedia.org/wiki/${encodeURIComponent((d.nl||r.nl).replace(/ /g,'_'))}`],/^Q\d+$/.test(r.id)&&['Wikidata',`https://www.wikidata.org/wiki/${r.id}`],dirLink(r)])}
+    <p class="note">Facts from Wikidata and the Dutch national monument register (Rijksmonumentenregister), text from Wikipedia, photos from Wikimedia Commons – all open, community-maintained sources. The monument register link has the official description.</p>
+  </div>`;
+}
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function styleToFac(styles){
+  const s=norm(styles.join(' '));if(!s)return null;
+  if(/amsterdam(se)? school|amsterdamse school|expression|art deco/.test(s))return 'amschool';
+  if(/neo-?class|neoklass|classicis/.test(s))return 'classic';
+  if(/neo|revival|eclectic|eclectisch|historicism|historisme|chalet/.test(s))return 'revival';
+  if(/modern|functional|nieuwe bouwen|brutal|international|postmodern|nieuwe zakelijkheid|delftse school/.test(s))return 'modern';
+  if(/gothic|gotiek|gotisch/.test(s))return 'gothic';
+  if(/renaissance|manieris|mannerism/.test(s))return 'renaissance';
+  if(/class|baroque|barok|lodewijk|louis|empire|palladian/.test(s))return 'classic';
+  return null;
+}
+
+// ---- the official national monument register (Rijksdienst voor het Cultureel Erfgoed, open data) ----
+const RCE='https://api.linkeddata.cultureelerfgoed.nl/datasets/rce/cho/sparql?query=';
+const rceQ=n=>`PREFIX ceo: <https://linkeddata.cultureelerfgoed.nl/def/ceo#> PREFIX skos: <http://www.w3.org/2004/02/skos/core#> SELECT DISTINCT ?oms ?fn ?ins ?naam WHERE { ?m ceo:rijksmonumentnummer "${n}" ; a ceo:Rijksmonument . OPTIONAL { ?m ceo:heeftOmschrijving/ceo:omschrijving ?oms } OPTIONAL { ?m ceo:heeftOorspronkelijkeFunctie/ceo:heeftFunctieNaam/skos:prefLabel ?fn } OPTIONAL { ?m ceo:datumInschrijvingInMonumentenregister ?ins } OPTIONAL { ?m ceo:heeftNaam/ceo:naam ?naam } }`;
+async function register(n){
+  if(!/^\d+$/.test(String(n)))return null;
+  const j=await getJ(RCE+encodeURIComponent(rceQ(n)),{headers:{Accept:'application/sparql-results+json'}});
+  const rows=j.results.bindings,u=k=>[...new Set(rows.map(b=>b[k]&&b[k].value).filter(Boolean))];
+  if(!rows.length)return null;
+  return {oms:u('oms').join('\n\n'),fn:u('fn'),ins:u('ins')[0]||'',naam:u('naam')[0]||''};
+}
+const FN=[[/woonhuis|woongebouw|woning/,'house'],[/pakhuis|opslag/,'warehouse'],[/kerk|kapel|religieuze/,'church or chapel'],[/synagoge/,'synagogue'],[/winkel/,'shop'],[/kantoor/,'offices'],[/school|onderwijs/,'school'],[/zieken|gasthuis|gezondheid/,'health care'],[/weeshuis|sociale zorg|liefdadigheid|hofje/,'social care and charity'],[/brug/,'bridge'],[/sluis|water/,'water works'],[/molen/,'mill'],[/vestingwerk|verdediging/,'defence works'],[/bestuur|stadhuis|overheid/,'government'],[/handel|beurs|bank/,'trade and finance'],[/industrie|fabriek|bedrijf/,'industry'],[/cultuur|theater|schouwburg|museum/,'culture'],[/horeca|logies|hotel|caf/,'hospitality'],[/verkeer|station|vervoer/,'transport'],[/begraaf|uitvaart/,'burial'],[/nuts/,'public utility'],[/monument|gedenk/,'memorial'],[/tuin|park/,'garden or park']];
+const fnEn=s=>{s=s.replace(/\s*\([A-Z]\)\s*$/,'');const t=norm(s);for(const [re,en] of FN)if(re.test(t))return cap(en)+' ('+s+')';return s};
+// read the gable type and the date out of the register's description
+const GABLES=[[/houten (voor)?gevel|houten huis/,'wood'],[/trapgevel/,'step'],[/tuitgevel|puntgevel/,'pointed'],[/halsgevel|gevelhals/,'neck'],[/klokgevel/,'bell'],[/verhoogde (rechte )?lijst|verhoogde lijstgevel|verhoogd middendeel/,'raised'],[/rechte (kroon)?lijst|lijstgevel/,'cornice']];
+function gablesIn(t){
+  const s=norm(t),hits=[];
+  for(const [re,k] of GABLES){const m=re.exec(s);if(m&&!(k==='cornice'&&hits.some(h=>h.k==='raised'&&Math.abs(h.i-m.index)<12)))hits.push({k,i:m.index})}
+  return [...new Set(hits.sort((a,b)=>a.i-b.i).map(h=>h.k))];
+}
+function yearIn(t){
+  const NUM={twaalfde:12,dertiende:13,veertiende:14,vijftiende:15,zestiende:16,zeventiende:17,achttiende:18,negentiende:19,twintigste:20},Q={eerste:1,tweede:2,derde:3,vierde:4};
+  const s=norm(t).replace(/\b(twaalfde|dertiende|veertiende|vijftiende|zestiende|zeventiende|achttiende|negentiende|twintigste) eeuw/g,(x,w)=>NUM[w]+'e eeuw').replace(/\b(eerste|tweede|derde|vierde) kwart/g,(x,w)=>Q[w]+'e kwart'),c=[];
+  let m=/\b(1[2-9]\d\d)\b/.exec(s);if(m)c.push({i:m.index,y:+m[1]});
+  m=/\b(\d)e kwart (\d{2})e eeuw/.exec(s);if(m)c.push({i:m.index,y:(+m[2]-1)*100+(+m[1]-1)*25+12});
+  m=/\b(begin|midden|eind|eerste helft|tweede helft)?\s?(\d{2})e eeuw/.exec(s);if(m)c.push({i:m.index,y:(+m[2]-1)*100+({begin:10,midden:50,eind:90,'eerste helft':25,'tweede helft':75}[m[1]]||50)});
+  return c.sort((a,b)=>a.i-b.i)[0]?.y||null;
+}
+const fmtDate=s=>{const d=new Date(s+'T12:00:00');return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
+
+const detCache=new Map();
+async function wbget(ids,props){
+  const out={};
+  for(let i=0;i<ids.length;i+=50){
+    const j=await getJ(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&ids=${ids.slice(i,i+50).join('|')}&props=${props}&languages=en|nl&languagefallback=1`);
+    Object.assign(out,j.entities||{});
+  }
+  return out;
+}
+const lab=e=>e&&e.labels?(e.labels.en||e.labels.nl||{}).value:'';
+async function details(r){
+  if(detCache.has(r.id))return detCache.get(r.id);
+  const d={year:null,yearText:'',arch:[],styles:[],type:[],her:[],occ:[],events:[],addr:'',hood:'',desc:'',cat:'',img:'',en:r.en,nl:r.nl,rm:r.rm,height:''};
+  const regP=r.rm?register(r.rm).catch(()=>null):Promise.resolve(null);
+  if(!/^Q\d+$/.test(r.id)){d.reg=await regP;detCache.set(r.id,d);return d}
+  const e=(await wbget([r.id],'labels|descriptions|claims|sitelinks'))[r.id]||{};
+  const C=e.claims||{};
+  const vals=p=>(C[p]||[]).filter(c=>c.rank!=='deprecated').map(c=>c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value).filter(v=>v!=null);
+  const ids=p=>vals(p).map(v=>v.id).filter(Boolean);
+  const want={P84:'arch',P149:'styles',P31:'type',P1435:'her',P466:'occ',P793:'events',P131:'hood'};
+  const all=[...new Set(Object.keys(want).flatMap(ids))].slice(0,150);
+  const L2=all.length?await wbget(all,'labels'):{};
+  for(const [p,k] of Object.entries(want)){const names=ids(p).map(q=>lab(L2[q])).filter(Boolean);if(k==='hood')d.hood=names.filter(n=>!/^amsterdam$/i.test(n))[0]||'';else d[k]=[...new Set(names)].slice(0,6)}
+  d.type=d.type.filter(t=>!/rijksmonument|national monument|monument complex/i.test(t)).map(t=>t.toLowerCase());
+  const inc=vals('P571')[0];
+  if(inc&&inc.time){const y=parseInt(inc.time.slice(1,5),10);if(y>1000){d.year=y;d.yearText=inc.precision>=9?String(y):inc.precision===8?`in the ${Math.floor(y/10)*10}s`:inc.precision===7?`in the ${Math.ceil(y/100)}th century`:String(y)}}
+  const ad=vals('P6375')[0];if(ad)d.addr=ad.text||'';
+  const h=vals('P2048')[0];if(h&&h.amount)d.height=Math.round(Math.abs(parseFloat(h.amount)))+' m';
+  d.rm=d.rm||vals('P359')[0]||'';
+  d.cat=vals('P373')[0]||'';
+  d.img=vals('P18')[0]||'';
+  d.desc=e.descriptions?(e.descriptions.en||e.descriptions.nl||{}).value||'':'';
+  if(/^(building|gebouw|rijksmonument|rijksmonument in amsterdam|national monument)$/i.test(d.desc))d.desc='';
+  const sl=e.sitelinks||{};if(sl.enwiki)d.en=sl.enwiki.title;if(sl.nlwiki)d.nl=sl.nlwiki.title;
+  d.reg=await regP;
+  if(!d.reg&&d.rm&&!r.rm)d.reg=await register(d.rm).catch(()=>null);
+  if(d.reg){d.gables=gablesIn(d.reg.oms);if(!d.year){const y=yearIn(d.reg.oms);if(y){d.year=y;d.yearText='c. '+y;d.yearFromReg=1}}}
+  detCache.set(r.id,d);return d;
+}
+async function loadDetails(r){
+  let d;
+  try{d=await details(r)}catch(e){if(openId===r.id){const b=$('#infoBody .body .wait');if(b)b.textContent='Details could not be loaded – they need an internet connection.'}return}
+  if(openId!==r.id)return;
+  const st=$('#infoBody').scrollTop;
+  $('#infoBody').innerHTML=rmHTML(r,d);$('#infoBody').scrollTop=st;updateRel();
+  loadText(r,{en:d.en,nl:d.nl});
+  if(d.cat)loadCategory(r,d.cat);
+}
+
+// ---- photos for highlights (search on Wikimedia Commons) ----
+const WAPI='https://en.wikipedia.org/w/api.php?format=json&origin=*&';
+const CAPI='https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
+const II='&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1100';
+const JUNK=/logo|icon|\bmap\b|kaart|flag|vlag|wapen|coat[_ ]of|plattegrond|floor[_ ]?plan|signature|locator|location|commons-|wiki|symbol|pictogram/i;
+function toImg(p){
+  const ii=p.imageinfo&&p.imageinfo[0];if(!ii||!/jpeg|png|webp/.test(ii.mime||''))return null;
+  const m=ii.extmetadata||{};
+  return {file:p.title,src:ii.thumburl||ii.url,w:ii.width||0,desc:strip(m.ImageDescription&&m.ImageDescription.value).slice(0,220),artist:strip(m.Artist&&m.Artist.value).slice(0,80),lic:strip(m.LicenseShortName&&m.LicenseShortName.value)};
+}
+async function commonsSearch(q){const j=await getJ(CAPI+'action=query&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+II);return Object.values((j.query&&j.query.pages)||{}).sort((a,c)=>a.index-c.index).map(toImg).filter(x=>x&&x.w>=400&&!JUNK.test(x.file))[0]||null}
+async function articleImages(t){const j=await getJ(WAPI+'action=query&redirects=1&titles='+encodeURIComponent(t)+'&generator=images&gimlimit=50'+II);return Object.values((j.query&&j.query.pages)||{}).map(toImg).filter(x=>x&&x.w>=500&&!JUNK.test(x.file))}
+async function pageImage(t){const j=await getJ(WAPI+'action=query&redirects=1&prop=pageimages&piprop=name&titles='+encodeURIComponent(t));const p=Object.values((j.query&&j.query.pages)||{})[0];return p&&p.pageimage?'File:'+p.pageimage.replace(/_/g,' '):null}
+const photoCache=new Map();
+const credit=x=>[x.artist,x.lic].filter(Boolean).join(' · ')||'Wikimedia Commons';
+function galHTML(list,name){return list.length?list.map((x,i)=>`<figure data-i="${i}"><img src="${esc(x.src)}" alt="${esc(x.cap||x.desc||name)}" loading="lazy"><figcaption>${esc(x.cap||x.desc||name)}${x.cap&&x.desc?`<small>${esc(x.desc.slice(0,110))}</small>`:''}</figcaption></figure>`).join(''):'<span class="wait">No photos found.</span>'}
+async function loadPhotos(b){
+  let data=photoCache.get(b.id);
+  if(!data){
+    const t=W[b.id];
+    const [art,pi,pois]=await Promise.all([t?articleImages(t).catch(()=>[]):[],t?pageImage(t).catch(()=>null):null,Promise.all((POI[b.id]||[]).map(([q,cap])=>commonsSearch(q).then(x=>x&&Object.assign(x,{cap})).catch(()=>null)))]);
+    const poi=pois.filter(Boolean);
+    let hero=(pi&&art.find(a=>a.file===pi))||art[0]||null;
+    if(!hero)hero=await commonsSearch(b.n+' Amsterdam').catch(()=>null)||poi[0]||null;
+    const seen=new Set(hero?[hero.file]:[]),gal=[];
+    for(const x of [...poi,...art]){if(seen.has(x.file))continue;seen.add(x.file);gal.push(x);if(gal.length>=8)break}
+    data={hero,gal};if(hero||gal.length)photoCache.set(b.id,data);
+  }
+  if(openId!==b.id)return;
+  const ph=$('#ph'),gl=$('#gal');
+  if(ph){if(data.hero){ph.innerHTML=`<img src="${esc(data.hero.src)}" alt="${esc(b.n)}"><figcaption>Photo: ${esc(credit(data.hero))}</figcaption>`;ph.onclick=()=>openLb(data.hero,b.n)}else{ph.classList.add('none');ph.innerHTML=''}}
+  if(gl){gl.innerHTML=galHTML(data.gal,b.n);gl.onclick=e=>{const f=e.target.closest('figure');if(f){const x=data.gal[+f.dataset.i];openLb(x,x.cap||b.n)}}}
+}
+async function loadCategory(r,cat){
+  let list=photoCache.get('cat:'+r.id);
+  if(!list){
+    try{const j=await getJ(CAPI+'action=query&generator=categorymembers&gcmtype=file&gcmlimit=14&gcmtitle='+encodeURIComponent('Category:'+cat)+II);list=Object.values((j.query&&j.query.pages)||{}).map(toImg).filter(x=>x&&x.w>=400&&!JUNK.test(x.file)).slice(0,10)}catch(e){list=[]}
+    photoCache.set('cat:'+r.id,list);
+  }
+  if(openId!==r.id)return;
+  const gl=$('#gal');if(!gl)return;
+  gl.innerHTML=galHTML(list,r.n);gl.onclick=e=>{const f=e.target.closest('figure');if(f)openLb(list[+f.dataset.i],r.n)};
+}
+// tap the hero photo of a monument
+$('#infoBody').addEventListener('click',e=>{
+  const ph=e.target.closest('#ph[data-file]');if(ph){const f=ph.dataset.file;openLb({file:'File:'+f,src:fileUrl(f,1600),desc:'',artist:'',lic:''},BYID.get(openId).n);return}
+  const gd=e.target.closest('[data-guide]');if(gd){openGuide(gd.dataset.guide);return}
+  const go=e.target.closest('[data-id]');if(go){const r=BYID.get(go.dataset.id);if(r){map.panTo(r.p);openPage(r.id)}}
+});
+
+// ---- longer text from Wikipedia ----
+const textCache=new Map();
+function fits(b,title){
+  const t=norm(title);
+  const words=norm(b.n+' '+(b.a||'')).split(/[^a-z0-9]+/).filter(w=>w.length>=5&&!['amsterdam','house','building','museum','theatre','church','street','rijksmonument'].includes(w));
+  return words.some(w=>t.includes(w));
+}
+async function wikiText(lang,params){
+  const j=await getJ(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts&exintro=1&explaintext=1&exlimit=1&`+params);
+  const pg=Object.values((j.query&&j.query.pages)||{}).sort((a,c)=>(a.index||0)-(c.index||0))[0];
+  return pg&&pg.extract&&pg.extract.length>80?{lang,title:pg.title,text:pg.extract}:null;
+}
+async function loadText(r,titles){
+  let d=textCache.get(r.id);
+  if(d===undefined){
+    d=null;
+    try{
+      if(titles&&titles.en)d=await wikiText('en','titles='+encodeURIComponent(titles.en));
+      if(!d&&titles&&titles.nl)d=await wikiText('nl','titles='+encodeURIComponent(titles.nl));
+      if(!d&&r.k==='hl')for(const lang of ['en','nl']){const x=await wikiText(lang,'generator=search&gsrlimit=1&gsrsearch='+encodeURIComponent(r.n+' Amsterdam'));if(x&&fits(r,x.title)){d=x;break}}
+    }catch(e){d=false}
+    if(d!==false)textCache.set(r.id,d);
+  }
+  if(openId!==r.id)return;
+  const el=$('#wk');if(!el)return;
+  if(d===false){el.innerHTML='<p class="wait">More text could not be loaded – it needs an internet connection.</p>';return}
+  if(!d){el.innerHTML=r.k==='hl'?'<p class="wait">No encyclopedia article for this building yet – the sections above are its full story.</p>':'<p class="wait">No encyclopedia article for this building yet. The monument register below has its official description.</p>';return}
+  let t=d.text.trim();
+  if(t.length>2400){t=t.slice(0,2400);t=t.slice(0,Math.max(t.lastIndexOf('. ')+1,600))+' …'}
+  const url=`https://${d.lang}.wikipedia.org/wiki/${encodeURIComponent(d.title.replace(/ /g,'_'))}`;
+  el.innerHTML=t.split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')+`<p class="src">From Wikipedia${d.lang==='nl'?' (in Dutch)':''}: “${esc(d.title)}”, CC BY-SA. <a href="${esc(url)}" target="_blank" rel="noopener">Read the full article</a></p>`;
+}
+
+// ---- lightbox ----
+function openLb(x,title){$('#lbi').src=x.src;$('#lbi').alt=title;$('#lbc').textContent=title;$('#lbd').textContent=[x.desc,x.artist||x.lic?'Photo: '+credit(x):''].filter(Boolean).join(' — ');$('#lba').href='https://commons.wikimedia.org/wiki/'+encodeURIComponent(x.file.replace(/ /g,'_'));$('#lb').hidden=false}
+function closeLb(){$('#lb').hidden=true;$('#lbi').removeAttribute('src')}
+$('#lbx').addEventListener('click',closeLb);
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbi')closeLb()});
+
+// ================= browse =================
+let tab='near',filt=null;
+$('#chips').innerHTML=`<button data-c="" aria-pressed="true">All</button><button data-c="jordaan" aria-pressed="false" style="--c:var(--water)"><i></i>Jordaan</button>`+Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="false" style="--c:${v.c}"><i></i>${esc(v.l)}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.c||null;$('#chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderRows()});
+function setTab(t){tab=t;$('#tabNear').setAttribute('aria-selected',String(t==='near'));$('#tabHl').setAttribute('aria-selected',String(t==='hl'));$('#chips').hidden=t!=='hl';renderRows()}
+$('#tabNear').addEventListener('click',()=>setTab('near'));$('#tabHl').addEventListener('click',()=>setTab('hl'));
+function renderRows(){
+  const ref=me||[map.getCenter().lat,map.getCenter().lng];
+  let list;
+  if(tab==='near')list=nearest(ref,40,visible);
+  else list=B.filter(b=>!filt||(filt==='jordaan'?b.j:b.c===filt)).map(r=>({r,d:dist(ref,r.p)})).sort((a,b)=>a.d-b.d);
+  $('#rows').innerHTML=(tab==='near'?`<li style="border:0;padding:6px 4px;color:var(--mute);font-size:13px">${me?'Closest to you':'Closest to the middle of the map'}</li>`:'')+list.map(o=>rowHTML(o.r,o.d)).join('');
+}
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){const r=BYID.get(b.dataset.id);map.setView(r.p,Math.max(map.getZoom(),17));openPage(r.id)}});
+$('#btnBrowse').addEventListener('click',()=>{renderRows();openSheet('browse')});
+
+// ================= façade guide =================
+function openGuide(k){
+  const row=f=>{const ex=f.ex?B.find(b=>b.id===f.ex):null;const more=B.filter(b=>b.fa===f.k&&(!ex||b.id!==ex.id)).slice(0,5);
+    return `<li id="g-${f.k}" class="${f.k===k?'on':''}">${facSvg(f,'fbig')}<div><b>${esc(f.n)}</b><small>${esc(f.d)}</small><p>${esc(f.t)}</p><div class="gex">${[ex,...more].filter(Boolean).map(x=>`<button data-id="${x.id}">${esc(x.n)}</button>`).join('')}</div></div></li>`};
+  $('#guideRows').innerHTML=`<li class="gh">Canal-house fronts <small>Styles and dates after the Amsterdam Canal Museum</small></li>${FAC.map(row).join('')}<li class="gh">Churches, towers and public buildings <small>Broad architectural periods</small></li>${PUB.map(row).join('')}`;
+  openSheet('guide');
+  const sc=$('#guide .scroller'),el=k&&document.getElementById('g-'+k);sc.scrollTop=el?Math.max(0,el.offsetTop-sc.clientHeight/4):0;
+}
+$('#guideRows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){const r=BYID.get(b.dataset.id);map.setView(r.p,17);openPage(r.id)}});
+$('#btnGuide').addEventListener('click',()=>openGuide(null));
+
+// ================= first visit =================
+if(!store.get('aw-intro')){$('#intro').hidden=false;$('#scrim').hidden=false}
+const closeIntro=()=>{$('#intro').hidden=true;$('#scrim').hidden=true;store.set('aw-intro',1)};
+$('#introOk').addEventListener('click',closeIntro);$('#scrim').addEventListener('click',closeIntro);
+
+// ================= go =================
+lblZoom();
+const h0=location.hash.slice(1);if(h0&&BYID.has(h0))openPage(h0,true);
+loadAll();
 }
 </script>
 </body>
