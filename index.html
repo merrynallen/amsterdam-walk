@@ -814,7 +814,7 @@ async function loadWijken(){
 }
 function wijkOf(p){for(const w of WPOLY||[]){if(p[0]<w.b[0]||p[0]>w.b[2]||p[1]<w.b[1]||p[1]>w.b[3])continue;if(inRing(w.ring,p))return WIJK.indexOf(w.n)}return -1}
 const wijkName=r=>r.w!=null&&r.w>=0?WIJK[r.w]||'':'';
-const isJordaan=r=>r.w!=null&&r.w>=0?WIJK[r.w]==='Jordaan':!!(r.k==='hl'&&r.j);
+const isJordaan=r=>!!(r.k==='hl'&&r.j)||(r.w!=null&&r.w>=0&&WIJK[r.w]==='Jordaan');
 async function registerUses(recs){
   const RCEP='https://api.linkeddata.cultureelerfgoed.nl/datasets/rce/cho/sparql';
   for(let i=0;i<recs.length;i+=600){
@@ -832,6 +832,8 @@ let clsP=Promise.resolve();
 const runClassify=()=>(clsP=clsP.then(classify).catch(()=>{}));
 async function classify(){
   const needW=ALL.filter(r=>r.w==null),needC=ALL.filter(r=>r.k==='rm'&&!r.c);
+  // positions of highlights matched to an official monument are remembered too
+  store.set('aw-hl-p',Object.fromEntries(B.filter(b=>b._snapped).map(b=>[b.id,b.p])));
   if(needW.length){try{status('Finding neighbourhoods…',true);await loadWijken();needW.forEach(r=>r.w=wijkOf(r.p))}catch(e){}}
   if(needC.length)await registerUses(needC);
   ALL.forEach(r=>{if(!r.c)r.c='design'});
@@ -903,13 +905,24 @@ function parseRows(j,k){
 const pack=a=>a.map(r=>[r.id,r.p[0],r.p[1],r.n,r.img,r.en,r.nl,r.rm,r.c||'',r.u||'',r.w==null?null:r.w]);
 const unpack=(a,k)=>a.map(x=>({id:x[0],k,p:[x[1],x[2]],n:x[3],img:x[4],en:x[5],nl:x[6],rm:x[7],c:x[8]||'',u:x[9]||'',w:x[10]==null?null:x[10]}));
 const sameName=(a,b)=>{a=norm(a).replace(/[^a-z0-9 ]/g,' ');b=norm(b).replace(/[^a-z0-9 ]/g,' ');if(!a||!b)return false;if(a.includes(b)||b.includes(a))return b.length>=6&&a.length>=6;const wa=a.split(/\s+/).filter(w=>w.length>=6);return wa.some(w=>b.split(/\s+/).includes(w))};
+const exactName=(a,b)=>{a=norm(a).replace(/[^a-z0-9]/g,'');b=norm(b).replace(/[^a-z0-9]/g,'');return a.length>=6&&b.length>=6&&(a===b||a.includes(b)||b.includes(a))};
+function moveHl(b,p){
+  const k0=gk(b.p[0],b.p[1]),a=GRID.get(k0);if(a){const i=a.indexOf(b);if(i>=0)a.splice(i,1)}
+  b.p=p;const k1=gk(p[0],p[1]);let a2=GRID.get(k1);if(!a2)GRID.set(k1,a2=[]);a2.push(b);
+  if(hlMarkers[b.id])hlMarkers[b.id].setLatLng(p);b.w=null;
+}
 function addSet(list,layer){
   let n=0;
   for(const r of list){
     // skip a dot that sits on top of a hand-written highlight
     if(within(r.p,18,x=>x.k==='hl').length)continue;
     // the same building under the same name a little further away (sources place them differently)
-    if(within(r.p,120,x=>x.k==='hl'&&sameName(x.n,r.n)).length)continue;
+    const twin=within(r.p,400,x=>x.k==='hl'&&sameName(x.n,r.n))[0];
+    if(twin){
+      // a clear name match: use the official position for the highlight, and keep its monument number
+      if(exactName(twin.r.n,r.n)&&!twin.r._snapped){twin.r._snapped=1;moveHl(twin.r,r.p);if(r.rm&&!twin.r.rm)twin.r.rm=r.rm}
+      continue;
+    }
     if(addRec(r)){layer.addLayer(dotFor(r));n++}
   }
   return n;
