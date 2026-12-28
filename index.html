@@ -161,7 +161,8 @@ a{color:var(--water)}
 @media (orientation:landscape) and (max-height:540px){
   .sheet{left:calc(env(safe-area-inset-left) + 8px);right:auto;top:8px;bottom:8px;height:auto;width:min(400px,52vw);border-radius:16px;transform:translateX(calc(-100% - 40px));margin:0}
   .grab{display:none}
-  #info .ph{height:150px;min-height:0}
+  html #info .ph{height:min(42dvh,170px);min-height:0}
+  html #info .ph.none{height:64px}
   #bar{left:auto;right:0;width:min(380px,46vw);align-items:stretch;padding-left:0}
   #bar>*{max-width:none}
   #start,.sq{height:44px}.sq{width:44px}
