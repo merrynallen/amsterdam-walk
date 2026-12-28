@@ -185,6 +185,9 @@ a{color:var(--water)}
 #info .src{font-size:13.5px;color:var(--mute);margin-top:4px}
 #info .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px}
 #info .links a,#info .links button{display:block;text-align:center;padding:12px 8px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:14.5px}
+#info .mean{font-size:15px;color:var(--ink);margin:-2px 0 2px}
+#info .lk{border:0;background:none;padding:0;color:var(--water);text-decoration:underline;font-size:inherit;cursor:pointer}
+#info .oms.nl{color:var(--mute)}
 #info .oms{font-size:15.5px!important;line-height:1.6!important;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:6px!important}
 #info .note{color:var(--mute);font-size:13px;margin-top:18px;line-height:1.5}
 #info .near{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -1061,8 +1064,8 @@ function updateRel(){
 const factsHTML=list=>{const f=list.filter(x=>x[1]);if(!f.length)return '';return `<div class="facts">${f.map((x,i)=>`<div class="${i===f.length-1&&f.length%2?'w':''}"><small>${esc(x[0])}</small><span>${esc(x[1])}</span></div>`).join('')}</div>`};
 const sect=(h,body)=>body?`<h3>${esc(h)}</h3>${body}`:'';
 const bul=a=>a&&a.length?`<ul class="bul">${a.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
-function headHTML(r,kind,addr,lede){
-  return `<div class="head"><div class="kind"><i></i>${esc(kind)}${r.j?' · Jordaan':''}</div><h2>${esc(r.n)}</h2><div class="addr">${esc(addr||'')}</div><div class="rel" id="rel"></div>${lede?`<p class="lede">${esc(lede)}</p>`:''}</div>`;
+function headHTML(r,kind,addr,lede,meaning){
+  return `<div class="head"><div class="kind"><i></i>${esc(kind)}${r.j?' · Jordaan':''}</div><h2>${esc(r.n)}</h2>${meaning?`<div class="mean">In English: ${esc(meaning)}</div>`:''}<div class="addr">${esc(addr||'')}</div><div class="rel" id="rel"></div>${lede?`<p class="lede">${esc(lede)}</p>`:''}</div>`;
 }
 function nearHTML(r){
   const list=nearest(r.p,7,x=>x.id!==r.id&&visible(x));
@@ -1117,19 +1120,19 @@ function rmHTML(r,d){
   else if(yr)t.push(`Built ${d.yearText}${d.arch.length?` to a design by ${d.arch.join(' and ')}`:''}.`);
   if(d.occ.length)t.push(`Used by ${d.occ.join(', ')}.`);
   if(d.events.length)t.push(`Events here: ${d.events.join(', ')}.`);
-  if(!t.length&&reg&&reg.fn.length)t.push(`Built as a ${norm(fnEn(reg.fn[0]).replace(/ \(.*$/,''))}${yr?` around ${yr}`:''}${reg.ins?`, and listed as a national monument in ${reg.ins.slice(0,4)}`:''}.`);
-  return `${ph}${headHTML(r,kindLabel(r),d.addr&&norm(d.addr).indexOf(norm(r.n))!==0?d.addr:(d.hood?'In '+d.hood:''),d.desc&&!(d.type[0]&&norm(d.desc).startsWith(norm(d.type[0])))?cap(d.desc):'')}
+  if(!t.length&&reg&&reg.fn.length)t.push(`Built as a ${norm(reg.fnEn[0])}${yr?` around ${yr}`:''}${reg.ins?`, and listed as a national monument in ${reg.ins.slice(0,4)}`:''}.`);
+  return `${ph}${headHTML(r,kindLabel(r),d.addr&&norm(d.addr).indexOf(norm(r.n))!==0?d.addr:(d.hood?'In '+d.hood:''),d.desc&&!(d.type[0]&&norm(d.desc).startsWith(norm(d.type[0])))?cap(d.desc):'',d.meaning)}
   <div class="body">
     ${t.length?`<p>${esc(t.join(' '))}</p>`:''}
-    ${factsHTML([['Built',d.yearText+(d.yearFromReg?' (from the register)':'')],['Original use',reg&&reg.fn.length?reg.fn.map(fnEn).join(', '):''],['Listed as monument',reg&&reg.ins?fmtDate(reg.ins):''],['Architect',d.arch.join(', ')],['Style',d.styles.join(', ')],['Type',cap(d.type.join(', '))],['Address',d.addr],['Neighbourhood',d.hood],['Heritage status',d.her.join(', '),1],['Monument number',r.rm||d.rm],['Height',d.height],['Occupant',d.occ.join(', '),1]])}
+    ${factsHTML([['Built',d.yearText+(d.yearFromReg?' (from the register)':'')],['Original use',reg&&reg.fn.length?[...new Set(reg.fnEn)].join(', '):''],['Listed as monument',reg&&reg.ins?fmtDate(reg.ins):''],['Architect',d.arch.join(', ')],['Style',d.styles.join(', ')],['Type',cap(d.type.join(', '))],['Address',d.addr],['Neighbourhood',d.hood],['Heritage status',d.her.join(', '),1],['Monument number',r.rm||d.rm],['Height',d.height],['Occupant',d.occ.join(', '),1]])}
     ${facSection(fa,fa?null:yr,d.styles.join(', '))}
     ${gab.length>1?`<div class="era">${gab.slice(1).map(k=>{const f=ALLF.find(x=>x.k===k);return `<button data-guide="${k}">Also: ${esc(f.n)}</button>`}).join('')}</div>`:''}
-    ${reg&&reg.oms?`<h3>Official description</h3><p class="oms" lang="nl">${esc(reg.oms)}</p><p class="src">From the national monument register (Rijksmonumentenregister), in Dutch. <a href="https://translate.google.com/?sl=nl&tl=en&op=translate&text=${encodeURIComponent(reg.oms.slice(0,1800))}" target="_blank" rel="noopener">Translate to English</a></p>`:''}
+    ${reg&&reg.oms?`<h3>Official description</h3><p class="oms">${esc(reg.omsEn||reg.oms)}</p><p class="oms nl" lang="nl" hidden>${esc(reg.oms)}</p><p class="src">${reg.omsEn?'Machine-translated from the official Dutch description in the national monument register.':'From the national monument register (in Dutch – the translation could not be loaded).'} <button class="lk" data-nl>Show the original Dutch</button></p>`:''}
     <h3>${r.en||r.nl||d.en||d.nl?'About this building':'More about this building'}</h3><div id="wk"><p class="wait">Loading…</p></div>
     ${d.cat?`<h3>Photos</h3><div class="gal" id="gal"><span class="wait">Loading photos…</span></div>`:''}
     <h3>Nearby</h3>${nearHTML(r)}
-    ${linksHTML([(r.rm||d.rm)&&['Monument register',`https://monumentenregister.cultureelerfgoed.nl/monumenten/${encodeURIComponent(r.rm||d.rm)}`],(d.en||r.en)&&['Wikipedia',`https://en.wikipedia.org/wiki/${encodeURIComponent((d.en||r.en).replace(/ /g,'_'))}`],!(d.en||r.en)&&(d.nl||r.nl)&&['Wikipedia (Dutch)',`https://nl.wikipedia.org/wiki/${encodeURIComponent((d.nl||r.nl).replace(/ /g,'_'))}`],/^Q\d+$/.test(r.id)&&['Wikidata',`https://www.wikidata.org/wiki/${r.id}`],dirLink(r)])}
-    <p class="note">Facts from Wikidata and the Dutch national monument register (Rijksmonumentenregister), text from Wikipedia, photos from Wikimedia Commons – all open, community-maintained sources. The monument register link has the official description.</p>
+    ${linksHTML([(r.rm||d.rm)&&['Monument register (in English)',viaTranslate(`https://monumentenregister.cultureelerfgoed.nl/monumenten/${encodeURIComponent(r.rm||d.rm)}`)],(d.en||r.en)&&['Wikipedia',`https://en.wikipedia.org/wiki/${encodeURIComponent((d.en||r.en).replace(/ /g,'_'))}`],!(d.en||r.en)&&(d.nl||r.nl)&&['Wikipedia (in English)',viaTranslate(`https://nl.wikipedia.org/wiki/${encodeURIComponent((d.nl||r.nl).replace(/ /g,'_'))}`)],/^Q\d+$/.test(r.id)&&['Wikidata',`https://www.wikidata.org/wiki/${r.id}`],dirLink(r)])}
+    <p class="note">Facts from Wikidata and the Dutch national monument register, text from Wikipedia, photos from Wikimedia Commons. Dutch texts are machine-translated into English, so wording can be slightly off – tap “Show the original Dutch” to compare.</p>
   </div>`;
 }
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
@@ -1145,6 +1148,38 @@ function styleToFac(styles){
   return null;
 }
 
+
+// ---- English translation of Dutch texts (Google's free endpoint, MyMemory as backup); results are saved on the device ----
+const TR=new Map(Object.entries(store.get('aw-tr')||{}));
+const T=t=>t?(TR.get(t)||t):t;
+async function gtx(text,src){
+  const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${src}&tl=en&dt=t`,{method:'POST',body:new URLSearchParams({q:text})});
+  if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j[0].map(x=>x[0]).join('');
+}
+async function myMemory(text,src){
+  const parts=text.match(/[^.!?;]+[.!?;]*\s*/g)||[text],out=[];let cur='';
+  for(const s of parts){if((cur+s).length>450&&cur){out.push(cur);cur=''}cur+=s}if(cur)out.push(cur);
+  const res=[];for(const c of out){const j=await getJ(`https://api.mymemory.translated.net/get?langpair=${src==='auto'?'nl':src}|en&q=`+encodeURIComponent(c));if(j.quotaFinished||!j.responseData)throw new Error('quota');res.push(j.responseData.translatedText)}
+  return res.join(' ');
+}
+async function tr(items,src='nl'){
+  const need=[...new Set(items.filter(t=>t&&t.trim()&&!TR.has(t)))];
+  if(!need.length)return;
+  const lines=[],map=need.map(t=>t.split('\n').map(l=>{if(!l.trim())return -1;lines.push(l);return lines.length-1}));
+  const out=new Array(lines.length).fill(null);
+  for(let i=0;i<lines.length;){
+    let j=i,len=0;while(j<lines.length&&(j===i||len+lines[j].length<3800)){len+=lines[j].length+1;j++}
+    const chunk=lines.slice(i,j);
+    try{const parts=(await gtx(chunk.join('\n'),src)).split('\n');if(parts.length!==chunk.length)throw new Error('lines');parts.forEach((x,k)=>out[i+k]=x.trim())}
+    catch(e){for(let k=i;k<j;k++){try{out[k]=await myMemory(lines[k],src)}catch(e2){}}}
+    i=j;
+  }
+  need.forEach((t,n)=>{const ix=map[n];if(ix.every(x=>x<0||out[x]!=null))TR.set(t,ix.map(x=>x<0?'':out[x]).join('\n'))});
+  if(TR.size>700)[...TR.keys()].slice(0,TR.size-700).forEach(k=>TR.delete(k));
+  store.set('aw-tr',Object.fromEntries(TR));
+}
+const viaTranslate=(url,lang)=>{try{const u=new URL(url);return `https://${u.hostname.replace(/-/g,'--').replace(/\./g,'-')}.translate.goog${u.pathname}?_x_tr_sl=${lang||'nl'}&_x_tr_tl=en&_x_tr_hl=en`}catch(e){return url}};
+
 // ---- the official national monument register (Rijksdienst voor het Cultureel Erfgoed, open data) ----
 const RCE='https://api.linkeddata.cultureelerfgoed.nl/datasets/rce/cho/sparql?query=';
 const rceQ=n=>`PREFIX ceo: <https://linkeddata.cultureelerfgoed.nl/def/ceo#> PREFIX skos: <http://www.w3.org/2004/02/skos/core#> SELECT DISTINCT ?oms ?fn ?ins ?naam WHERE { ?m ceo:rijksmonumentnummer "${n}" ; a ceo:Rijksmonument . OPTIONAL { ?m ceo:heeftOmschrijving/ceo:omschrijving ?oms } OPTIONAL { ?m ceo:heeftOorspronkelijkeFunctie/ceo:heeftFunctieNaam/skos:prefLabel ?fn } OPTIONAL { ?m ceo:datumInschrijvingInMonumentenregister ?ins } OPTIONAL { ?m ceo:heeftNaam/ceo:naam ?naam } }`;
@@ -1156,7 +1191,9 @@ async function register(n){
   return {oms:u('oms').join('\n\n'),fn:u('fn'),ins:u('ins')[0]||'',naam:u('naam')[0]||''};
 }
 const FN=[[/woonhuis|woongebouw|woning/,'house'],[/pakhuis|opslag/,'warehouse'],[/kerk|kapel|religieuze/,'church or chapel'],[/synagoge/,'synagogue'],[/winkel/,'shop'],[/kantoor/,'offices'],[/school|onderwijs/,'school'],[/zieken|gasthuis|gezondheid/,'health care'],[/weeshuis|sociale zorg|liefdadigheid|hofje/,'social care and charity'],[/brug/,'bridge'],[/sluis|water/,'water works'],[/molen/,'mill'],[/vestingwerk|verdediging/,'defence works'],[/bestuur|stadhuis|overheid/,'government'],[/handel|beurs|bank/,'trade and finance'],[/industrie|fabriek|bedrijf/,'industry'],[/cultuur|theater|schouwburg|museum/,'culture'],[/horeca|logies|hotel|caf/,'hospitality'],[/verkeer|station|vervoer/,'transport'],[/begraaf|uitvaart/,'burial'],[/nuts/,'public utility'],[/monument|gedenk/,'memorial'],[/tuin|park/,'garden or park']];
-const fnEn=s=>{s=s.replace(/\s*\([A-Z]\)\s*$/,'');const t=norm(s);for(const [re,en] of FN)if(re.test(t))return cap(en)+' ('+s+')';return s};
+const cleanFn=s=>s.replace(/\s*\([A-Z]\)\s*$/,'');
+const fnMap=s=>{const t=norm(cleanFn(s));for(const [re,en] of FN)if(re.test(t))return cap(en);return null};
+const fnEn=s=>fnMap(s)||T(cleanFn(s));
 // read the gable type and the date out of the register's description
 const GABLES=[[/houten (voor)?gevel|houten huis/,'wood'],[/trapgevel/,'step'],[/tuitgevel|puntgevel/,'pointed'],[/halsgevel|gevelhals/,'neck'],[/klokgevel/,'bell'],[/verhoogde (rechte )?lijst|verhoogde lijstgevel|verhoogd middendeel/,'raised'],[/rechte (kroon)?lijst|lijstgevel/,'cornice']];
 function gablesIn(t){
@@ -1183,7 +1220,7 @@ async function wbget(ids,props){
   }
   return out;
 }
-const lab=e=>e&&e.labels?(e.labels.en||e.labels.nl||{}).value:'';
+const labL=e=>{if(!e||!e.labels)return null;const x=e.labels.en||e.labels.nl;return x?{v:x.value,nl:x.language!=='en'}:null};
 async function details(r){
   if(detCache.has(r.id))return detCache.get(r.id);
   const d={year:null,yearText:'',arch:[],styles:[],type:[],her:[],occ:[],events:[],addr:'',hood:'',desc:'',cat:'',img:'',en:r.en,nl:r.nl,rm:r.rm,height:''};
@@ -1196,8 +1233,8 @@ async function details(r){
   const want={P84:'arch',P149:'styles',P31:'type',P1435:'her',P466:'occ',P793:'events',P131:'hood'};
   const all=[...new Set(Object.keys(want).flatMap(ids))].slice(0,150);
   const L2=all.length?await wbget(all,'labels'):{};
-  for(const [p,k] of Object.entries(want)){const names=ids(p).map(q=>lab(L2[q])).filter(Boolean);if(k==='hood')d.hood=names.filter(n=>!/^amsterdam$/i.test(n))[0]||'';else d[k]=[...new Set(names)].slice(0,6)}
-  d.type=d.type.filter(t=>!/rijksmonument|national monument|monument complex/i.test(t)).map(t=>t.toLowerCase());
+  for(const [p,k] of Object.entries(want)){const names=ids(p).map(q=>labL(L2[q])).filter(Boolean);if(k==='hood')d.hood=(names.map(x=>x.v).filter(n=>!/^amsterdam$/i.test(n))[0])||'';else{const seen=new Set();d[k]=names.filter(x=>!seen.has(x.v)&&seen.add(x.v)).slice(0,6)}}
+  d.type=d.type.filter(t=>!/rijksmonument|national monument|monument complex/i.test(t.v));
   const inc=vals('P571')[0];
   if(inc&&inc.time){const y=parseInt(inc.time.slice(1,5),10);if(y>1000){d.year=y;d.yearText=inc.precision>=9?String(y):inc.precision===8?`in the ${Math.floor(y/10)*10}s`:inc.precision===7?`in the ${Math.ceil(y/100)}th century`:String(y)}}
   const ad=vals('P6375')[0];if(ad)d.addr=ad.text||'';
@@ -1205,12 +1242,26 @@ async function details(r){
   d.rm=d.rm||vals('P359')[0]||'';
   d.cat=vals('P373')[0]||'';
   d.img=vals('P18')[0]||'';
-  d.desc=e.descriptions?(e.descriptions.en||e.descriptions.nl||{}).value||'':'';
+  const de=e.descriptions&&(e.descriptions.en||e.descriptions.nl);d.desc=de?de.value:'';const descNl=de&&de.language!=='en';
+  const enName=e.labels&&e.labels.en&&e.labels.en.language==='en'?e.labels.en.value:'';
   if(/^(building|gebouw|rijksmonument|rijksmonument in amsterdam|national monument)$/i.test(d.desc))d.desc='';
   const sl=e.sitelinks||{};if(sl.enwiki)d.en=sl.enwiki.title;if(sl.nlwiki)d.nl=sl.nlwiki.title;
   d.reg=await regP;
   if(!d.reg&&d.rm&&!r.rm)d.reg=await register(d.rm).catch(()=>null);
   if(d.reg){d.gables=gablesIn(d.reg.oms);if(!d.year){const y=yearIn(d.reg.oms);if(y){d.year=y;d.yearText='c. '+y;d.yearFromReg=1}}}
+  // translate Dutch labels, the description and the register text into English
+  const nameNl=!enName&&r.n&&!/\d/.test(r.n)?r.n:'';
+  const todo=[];['type','styles','her','occ','events'].forEach(k=>d[k].forEach(x=>x.nl&&todo.push(x.v)));
+  if(descNl)todo.push(d.desc);if(nameNl)todo.push(nameNl);
+  if(d.reg){d.reg.fn.forEach(f=>{if(!fnMap(f))todo.push(cleanFn(f))});if(d.reg.oms)todo.push(d.reg.oms)}
+  try{await tr(todo)}catch(e){}
+  ['type','styles','her','occ','events'].forEach(k=>d[k]=d[k].map(x=>x.nl?T(x.v):x.v));
+  d.arch=d.arch.map(x=>x.v);
+  d.type=d.type.map(t=>t.toLowerCase());
+  d.her=d.her.map(x=>/rijksmonument/i.test(x)?'National monument':/gemeentelijk/i.test(x)?'Municipal monument':x);
+  if(descNl)d.desc=TR.has(d.desc)?T(d.desc):'';
+  const mean=enName||(nameNl&&TR.has(nameNl)?T(nameNl):'');d.meaning=mean&&norm(mean)!==norm(r.n)?mean:'';
+  if(d.reg){d.reg.fnEn=d.reg.fn.map(fnEn);d.reg.omsEn=d.reg.oms&&TR.has(d.reg.oms)?T(d.reg.oms):''}
   detCache.set(r.id,d);return d;
 }
 async function loadDetails(r){
@@ -1251,6 +1302,7 @@ async function loadPhotos(b){
     for(const x of [...poi,...art]){if(seen.has(x.file))continue;seen.add(x.file);gal.push(x);if(gal.length>=8)break}
     data={hero,gal};if(hero||gal.length)photoCache.set(b.id,data);
   }
+  try{const all=[data.hero,...data.gal].filter(Boolean);await tr(all.map(x=>x.desc),'auto');all.forEach(x=>x.desc=T(x.desc))}catch(e){}
   if(openId!==b.id)return;
   const ph=$('#ph'),gl=$('#gal');
   if(ph){if(data.hero){ph.innerHTML=`<img src="${esc(data.hero.src)}" alt="${esc(b.n)}"><figcaption>Photo: ${esc(credit(data.hero))}</figcaption>`;ph.onclick=()=>openLb(data.hero,b.n)}else{ph.classList.add('none');ph.innerHTML=''}}
@@ -1260,6 +1312,7 @@ async function loadCategory(r,cat){
   let list=photoCache.get('cat:'+r.id);
   if(!list){
     try{const j=await getJ(CAPI+'action=query&generator=categorymembers&gcmtype=file&gcmlimit=14&gcmtitle='+encodeURIComponent('Category:'+cat)+II);list=Object.values((j.query&&j.query.pages)||{}).map(toImg).filter(x=>x&&x.w>=400&&!JUNK.test(x.file)).slice(0,10)}catch(e){list=[]}
+    try{await tr(list.map(x=>x.desc),'auto');list.forEach(x=>x.desc=T(x.desc))}catch(e){}
     photoCache.set('cat:'+r.id,list);
   }
   if(openId!==r.id)return;
@@ -1269,6 +1322,7 @@ async function loadCategory(r,cat){
 // tap the hero photo of a monument
 $('#infoBody').addEventListener('click',e=>{
   const ph=e.target.closest('#ph[data-file]');if(ph){const f=ph.dataset.file;openLb({file:'File:'+f,src:fileUrl(f,1600),desc:'',artist:'',lic:''},BYID.get(openId).n);return}
+  const nl=e.target.closest('[data-nl]');if(nl){const o=$('#infoBody .oms.nl');o.hidden=!o.hidden;nl.textContent=o.hidden?'Show the original Dutch':'Hide the original Dutch';return}
   const gd=e.target.closest('[data-guide]');if(gd){openGuide(gd.dataset.guide);return}
   const go=e.target.closest('[data-id]');if(go){const r=BYID.get(go.dataset.id);if(r){map.panTo(r.p);openPage(r.id)}}
 });
@@ -1302,8 +1356,16 @@ async function loadText(r,titles){
   if(!d){el.innerHTML=r.k==='hl'?'<p class="wait">No encyclopedia article for this building yet – the sections above are its full story.</p>':'<p class="wait">No encyclopedia article for this building yet. The monument register below has its official description.</p>';return}
   let t=d.text.trim();
   if(t.length>2400){t=t.slice(0,2400);t=t.slice(0,Math.max(t.lastIndexOf('. ')+1,600))+' …'}
-  const url=`https://${d.lang}.wikipedia.org/wiki/${encodeURIComponent(d.title.replace(/ /g,'_'))}`;
-  el.innerHTML=t.split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')+`<p class="src">From Wikipedia${d.lang==='nl'?' (in Dutch)':''}: “${esc(d.title)}”, CC BY-SA. <a href="${esc(url)}" target="_blank" rel="noopener">Read the full article</a></p>`;
+  let url=`https://${d.lang}.wikipedia.org/wiki/${encodeURIComponent(d.title.replace(/ /g,'_'))}`,note='From Wikipedia';
+  if(d.lang!=='en'){
+    el.innerHTML='<p class="wait">Translating…</p>';
+    try{await tr([t])}catch(e){}
+    if(openId!==r.id)return;
+    if(TR.has(t)){t=T(t);note='Machine-translated from Dutch Wikipedia'}else note='From Dutch Wikipedia (the translation could not be loaded)';
+    url=viaTranslate(url,d.lang);
+  }
+  const el2=$('#wk');if(!el2)return;
+  el2.innerHTML=t.split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')+`<p class="src">${note}: “${esc(d.title)}”, CC BY-SA. <a href="${esc(url)}" target="_blank" rel="noopener">Read the full article${d.lang!=='en'?' in English':''}</a></p>`;
 }
 
 // ---- lightbox ----
