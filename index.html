@@ -832,7 +832,10 @@ async function loadAll(){
   let c2=store.get(CK2);
   if(c2&&Date.now()-c2.t<MAXAGE)addSet(unpack(c2.d,'wp'),wpLayer);
   else{
-    try{status('Loading other notable buildings (can take a minute)…',true);const j=await sparql(Q_WP,'Loading other notable buildings');const list=parseRows(j,'wp');addSet(list,wpLayer);store.set(CK2,{t:Date.now(),d:pack(list)})}catch(e){}
+    for(let attempt=0;attempt<2;attempt++){
+      try{status('Loading other notable buildings (can take a minute)…',true);const j=await sparql(Q_WP,'Loading other notable buildings');const list=parseRows(j,'wp');addSet(list,wpLayer);store.set(CK2,{t:Date.now(),d:pack(list)});break}
+      catch(e){if(attempt===0){status('Wikidata is busy – trying again shortly…',true);await new Promise(r=>setTimeout(r,20000))}}
+    }
   }
   done();
   function done(){
@@ -1030,7 +1033,7 @@ function openPage(id,fromHash){
   el.scrollTop=0;
   $('#info').style.setProperty('--c',r.k==='hl'?CATS[r.c].c:light('#5f6d70','#a3b2b4'));
   updateRel();
-  openSheet('info');
+  openSheet('info');if(!$('#intro').hidden){$('#intro').hidden=true;$('#scrim').hidden=true}
   if(r.k==='hl'){loadPhotos(r);loadText(r,W[r.id]?{en:W[r.id]}:null)}
   else loadDetails(r);
   if(!fromHash&&location.hash!=='#'+id){if(wasOpen)history.replaceState(null,'','#'+id);else{location.hash=id;pushed=true}}
@@ -1328,7 +1331,7 @@ $('#guideRows').addEventListener('click',e=>{const b=e.target.closest('[data-id]
 $('#btnGuide').addEventListener('click',()=>openGuide(null));
 
 // ================= first visit =================
-if(!store.get('aw-intro')){$('#intro').hidden=false;$('#scrim').hidden=false}
+if(!store.get('aw-intro')&&!(location.hash.length>1)){$('#intro').hidden=false;$('#scrim').hidden=false}
 const closeIntro=()=>{$('#intro').hidden=true;$('#scrim').hidden=true;store.set('aw-intro',1)};
 $('#introOk').addEventListener('click',closeIntro);$('#scrim').addEventListener('click',closeIntro);
 
