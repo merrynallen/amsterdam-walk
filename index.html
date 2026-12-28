@@ -902,11 +902,14 @@ function parseRows(j,k){
 }
 const pack=a=>a.map(r=>[r.id,r.p[0],r.p[1],r.n,r.img,r.en,r.nl,r.rm,r.c||'',r.u||'',r.w==null?null:r.w]);
 const unpack=(a,k)=>a.map(x=>({id:x[0],k,p:[x[1],x[2]],n:x[3],img:x[4],en:x[5],nl:x[6],rm:x[7],c:x[8]||'',u:x[9]||'',w:x[10]==null?null:x[10]}));
+const sameName=(a,b)=>{a=norm(a).replace(/[^a-z0-9 ]/g,' ');b=norm(b).replace(/[^a-z0-9 ]/g,' ');if(!a||!b)return false;if(a.includes(b)||b.includes(a))return b.length>=6&&a.length>=6;const wa=a.split(/\s+/).filter(w=>w.length>=6);return wa.some(w=>b.split(/\s+/).includes(w))};
 function addSet(list,layer){
   let n=0;
   for(const r of list){
     // skip a dot that sits on top of a hand-written highlight
     if(within(r.p,18,x=>x.k==='hl').length)continue;
+    // the same building under the same name a little further away (sources place them differently)
+    if(within(r.p,120,x=>x.k==='hl'&&sameName(x.n,r.n)).length)continue;
     if(addRec(r)){layer.addLayer(dotFor(r));n++}
   }
   return n;
