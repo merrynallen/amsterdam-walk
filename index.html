@@ -69,7 +69,7 @@ a{color:var(--water)}
 #results .empty{padding:14px;color:var(--mute);font-size:14px}
 
 /* status */
-#status{position:fixed;z-index:590;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:var(--card);color:var(--ink);box-shadow:var(--shadow);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap;display:none;align-items:center;gap:8px}
+#status{position:fixed;z-index:590;left:50%;top:calc(env(safe-area-inset-top) + 108px);transform:translateX(-50%);background:var(--card);color:var(--ink);box-shadow:var(--shadow);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap;display:none;align-items:center;gap:8px}
 #status.show{display:flex}
 #status i{width:8px;height:8px;border-radius:50%;background:var(--water)}
 #status.busy i{animation:pulse 1s ease-in-out infinite}
@@ -85,6 +85,7 @@ a{color:var(--water)}
   <button class="fab" id="btnBrowse" aria-label="Browse buildings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
   <button class="fab" id="btnGuide" aria-label="Façade style guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V11h2V8h2V5h2V3h2v2h2v3h2v3h2v10z"/><path d="M10 21v-4h4v4"/></svg></button>
 </header>
+<div id="filters" role="toolbar" aria-label="Show buildings by category"></div>
 <div id="status" role="status"><i></i><span id="statusT"></span></div>
 
 <style>
@@ -114,14 +115,23 @@ a{color:var(--water)}
 .gpin.hot{transform:scale(1.35) translateY(-2px)}
 .lbl{background:var(--card)!important;color:var(--ink)!important;border:0!important;box-shadow:0 1px 3px #00000030!important;font:500 11.5px "Instrument Sans",sans-serif!important;padding:2px 7px!important;border-radius:6px!important}
 .lbl::before{display:none}
-.nolbl .lbl{display:none}
+.lbl.hov{padding:5px 9px!important;max-width:260px;white-space:normal}
+.lbl.hov b{display:block;font-weight:600;font-size:13px;line-height:1.3}
+.lbl.hov small{display:block;color:var(--mute);font-weight:400;font-size:11.5px}
+#filters{position:fixed;z-index:595;top:calc(env(safe-area-inset-top) + 62px);left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:2px 10px 6px;scrollbar-width:none;pointer-events:none}
+#filters::-webkit-scrollbar{display:none}
+#filters button{pointer-events:auto;flex:none;border:0;background:var(--card);color:var(--ink);box-shadow:var(--shadow);border-radius:999px;padding:7px 12px;font-size:13.5px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+#filters i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+#filters span{color:var(--mute);font-size:12px}
+#filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#filters button[aria-pressed=true] span{color:inherit;opacity:.7}
 .me{position:relative;width:120px;height:120px}
 .me .cone{position:absolute;inset:0;transition:transform .15s linear}
 .me .cone.off{display:none}
 .me .dot{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--me);border:3px solid #fff;box-shadow:0 1px 4px #0006}
 .me.sim .dot{background:#b07a3a}
 
-#toast{position:fixed;z-index:950;left:50%;top:calc(env(safe-area-inset-top) + 104px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast{position:fixed;z-index:950;left:50%;top:calc(env(safe-area-inset-top) + 146px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.show{opacity:1}
 </style>
 <div id="bar">
@@ -141,7 +151,7 @@ a{color:var(--water)}
 .sheet{position:fixed;z-index:800;left:0;right:0;bottom:0;height:92vh;height:92dvh;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -2px 20px #00000030;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;max-width:720px;margin:0 auto;visibility:hidden}
 .sheet.open{transform:none;visibility:visible}
 @media (min-width:900px){
-  .sheet{left:12px;right:auto;top:calc(env(safe-area-inset-top) + 66px);bottom:12px;height:auto;width:420px;border-radius:16px;transform:translateX(-110%);margin:0}
+  .sheet{left:12px;right:auto;top:calc(env(safe-area-inset-top) + 110px);bottom:12px;height:auto;width:420px;border-radius:16px;transform:translateX(-110%);margin:0}
   #bar{left:auto;right:12px;width:420px;align-items:stretch}
 }
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none}
@@ -736,7 +746,9 @@ setBase(store.get('aw-base')==='aerial'?'aerial':'grey',true);
 const ring=L.polygon(A10,{color:light('#46676b','#8fb3b6'),weight:1.5,dashArray:'5 6',fill:false,interactive:false}).addTo(map);
 function light(a,b){return dark?b:a}
 const canvas=L.canvas({padding:.4,tolerance:7});
-const lblZoom=()=>{map.getContainer().classList.toggle('nolbl',map.getZoom()<16);updateLayerVis()};
+let hlPerm=null;
+function hlLabels(){const p=map.getZoom()>=16;if(p===hlPerm)return;hlPerm=p;for(const id in hlMarkers){const b=BYID.get(id),m=hlMarkers[id];m.unbindTooltip();m.bindTooltip(p?esc(b.n):tipHTML(b),{permanent:p,direction:p?'right':'top',offset:p?[8,-10]:[0,-20],className:p?'lbl':'lbl hov',opacity:1})}}
+const lblZoom=()=>{hlLabels();updateLayerVis()};
 
 // ================= records =================
 // Every building is a record: {id, k:'hl'|'rm'|'wp', n, p:[lat,lng], ...}
@@ -750,14 +762,13 @@ function within(p,m,filter){
   return out.sort((a,b)=>a.d-b.d);
 }
 function nearest(p,n,filter){for(const m of [150,400,900,2000,5000,12000]){const o=within(p,m,filter);if(o.length>=n||m===12000)return o.slice(0,n)}}
-const visible=r=>r.k==='hl'||(r.k==='rm'&&$('#lyRm').checked)||(r.k==='wp'&&$('#lyWp').checked);
+const visible=r=>(r.k==='hl'||(r.k==='rm'&&$('#lyRm').checked)||(r.k==='wp'&&$('#lyWp').checked))&&matchF(r);
 
 // highlights
 const hlMarkers={};
 B.forEach(b=>{
   b.k='hl';addRec(b);
   const m=L.marker(b.p,{icon:L.divIcon({className:'',html:GABLE.replace('COL',CATS[b.c].c),iconSize:[20,24],iconAnchor:[10,22]}),title:b.n,keyboard:true,zIndexOffset:500}).addTo(map);
-  m.bindTooltip(b.n,{permanent:true,direction:'right',offset:[8,-10],className:'lbl'});
   m.on('click',()=>openPage(b.id));hlMarkers[b.id]=m;
 });
 map.on('zoomend',lblZoom);
@@ -766,8 +777,10 @@ map.on('zoomend',lblZoom);
 const rmLayer=L.layerGroup(),wpLayer=L.layerGroup();
 const dotR=()=>{const z=map.getZoom();return z>=18?6:z>=17?5:z>=16?4:3.2};
 function dotFor(r){
-  const c=r.k==='rm'?light('#5f6d70','#a3b2b4'):light('#7d6a8a','#b7a6c4');
+  const c=r.c&&CATS[r.c]?CATS[r.c].c:light('#8a9497','#7c8a8d');
   const m=L.circleMarker(r.p,{renderer:canvas,radius:dotR(),color:light('#ffffff','#151c1e'),weight:1,fillColor:c,fillOpacity:.9});
+  m.bindTooltip(()=>tipHTML(r),{direction:'top',offset:[0,-5],className:'lbl hov',opacity:1});
+  m.on('tooltipopen',()=>{hovered=r;wantNames([r])});
   m.on('click',()=>openPage(r.id));r.m=m;return m;
 }
 function updateLayerVis(){
@@ -780,11 +793,85 @@ document.querySelectorAll('[name=base]').forEach(x=>x.addEventListener('change',
 $('#lyRm').addEventListener('change',updateLayerVis);$('#lyWp').addEventListener('change',updateLayerVis);
 $('#lyA10').addEventListener('change',e=>e.target.checked?ring.addTo(map):map.removeLayer(ring));
 
+
+// ================= categories and neighbourhoods for every building =================
+// Category: from the building's original use in the national monument register (monuments)
+// or its type on Wikidata (other buildings). Neighbourhood: City of Amsterdam's official boundaries.
+const CATRE=[['faith',/kerk|kapel|klooster|synago|moskee|religi|godsdienst|pastorie|begraaf|kerkhof|uitvaart|graf/],
+ ['art',/cultuur|theater|schouwburg|museum|bioscoop|muziek|concert|kunst|bibliotheek|onderwijs|school|wetenschap|vergader|vereniging|societeit|sport|laborator/],
+ ['memory',/sociale zorg|liefdadig|weeshuis|hofje|gasthuis|zieken|gezondheid|verpleeg|bejaard|fort|vesting|verdediging|militair|kazerne|gedenk|monument|poort|toren|sluis|brug|water|kade|walmuur|straatmeubilair|erfscheiding|hek|lantaarn|pomp|beeld/],
+ ['trade',/pakhuis|opslag|kantoor|handel|bank|beurs|winkel|bedrijf|fabriek|industrie|werkplaats|brouwerij|molen|haven|verkeer|station|hotel|horeca|caf|logies|markt|waag|veem|scheeps|ambacht|werk-woonhuis|bestuur|overheid|stadhuis|rechts|gerecht|politie|post|nuts|gemaal|gas|elektri/],
+ ['design',/./]];
+const catOf=fn=>{const t=norm(fn||'');if(!t)return 'design';for(const [k,re] of CATRE)if(re.test(t))return k;return 'design'};
+const TYPECAT={Q16970:'faith',Q32815:'faith',Q34627:'faith',Q44539:'faith',Q33506:'art',Q24354:'art',Q1060829:'art',Q41253:'art',Q7075:'art',Q1244442:'art',Q1021645:'trade',Q11303:'trade',Q27686:'trade',Q181623:'trade',Q38720:'trade',Q55488:'trade',Q16560:'trade',Q16917:'memory',Q12518:'memory',Q57821:'memory'};
+let WIJK=store.get('aw-wijk-names')||[],WPOLY=null;
+const inRing=(ring,p)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if(((a[0]>p[0])!==(b[0]>p[0]))&&(p[1]<(b[1]-a[1])*(p[0]-a[0])/(b[0]-a[0])+a[1]))c=!c}return c};
+async function loadWijken(){
+  if(WPOLY)return;
+  const j=await getJ('https://api.data.amsterdam.nl/v1/gebieden/wijken/?_format=geojson&_pageSize=500&_fields=naam,geometrie',{headers:{'Accept-Crs':'EPSG:4326'}});
+  WPOLY=(j.features||[]).filter(f=>f.geometry&&f.geometry.type==='Polygon').map(f=>{const ring=f.geometry.coordinates[0].map(([x,y])=>[y,x]);const b=[90,180,-90,-180];ring.forEach(([la,lo])=>{b[0]=Math.min(b[0],la);b[1]=Math.min(b[1],lo);b[2]=Math.max(b[2],la);b[3]=Math.max(b[3],lo)});if(!WIJK.includes(f.properties.naam))WIJK.push(f.properties.naam);return {n:f.properties.naam,ring,b}});
+  store.set('aw-wijk-names',WIJK);
+}
+function wijkOf(p){for(const w of WPOLY||[]){if(p[0]<w.b[0]||p[0]>w.b[2]||p[1]<w.b[1]||p[1]>w.b[3])continue;if(inRing(w.ring,p))return WIJK.indexOf(w.n)}return -1}
+const wijkName=r=>r.w!=null&&r.w>=0?WIJK[r.w]||'':'';
+const isJordaan=r=>r.w!=null&&r.w>=0?WIJK[r.w]==='Jordaan':!!(r.k==='hl'&&r.j);
+async function registerUses(recs){
+  const RCEP='https://api.linkeddata.cultureelerfgoed.nl/datasets/rce/cho/sparql';
+  for(let i=0;i<recs.length;i+=600){
+    status(`Sorting buildings into categories… ${Math.min(100,Math.round(i/recs.length*100))}%`,true);
+    const part=recs.slice(i,i+600),byNum=new Map(part.map(r=>[String(r.rm),r]));
+    const q=`PREFIX ceo: <https://linkeddata.cultureelerfgoed.nl/def/ceo#> PREFIX skos: <http://www.w3.org/2004/02/skos/core#> SELECT DISTINCT ?n ?fn ?hf WHERE { VALUES ?n { ${[...byNum.keys()].filter(n=>/^\d+$/.test(n)).map(n=>'"'+n+'"').join(' ')} } ?m ceo:rijksmonumentnummer ?n ; a ceo:Rijksmonument ; ceo:heeftOorspronkelijkeFunctie ?f . ?f ceo:heeftFunctieNaam/skos:prefLabel ?fn . OPTIONAL { ?f ceo:hoofdfunctie ?hf } }`;
+    try{
+      const j=await getJ(RCEP,{method:'POST',headers:{Accept:'application/sparql-results+json','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({query:q})});
+      for(const b of j.results.bindings){const r=byNum.get(b.n.value);if(!r)continue;const main=b.hf&&b.hf.value==='true';if(!r.u||main&&!r._main){r.u=cleanFn(b.fn.value);r._main=main}}
+    }catch(e){}
+  }
+  for(const r of recs){r.c=r.u?catOf(r.u):'design'}
+}
+let clsP=Promise.resolve();
+const runClassify=()=>(clsP=clsP.then(classify).catch(()=>{}));
+async function classify(){
+  const needW=ALL.filter(r=>r.w==null),needC=ALL.filter(r=>r.k==='rm'&&!r.c);
+  if(needW.length){try{status('Finding neighbourhoods…',true);await loadWijken();needW.forEach(r=>r.w=wijkOf(r.p))}catch(e){}}
+  if(needC.length)await registerUses(needC);
+  ALL.forEach(r=>{if(!r.c)r.c='design'});
+  store.set('aw-hl-w',Object.fromEntries(B.map(b=>[b.id,b.w])));
+  if(needW.length||needC.length){
+    store.set(CK,{t:(store.get(CK)||{}).t||Date.now(),d:pack(ALL.filter(r=>r.k==='rm'))});
+    const c2=store.get(CK2);if(c2)store.set(CK2,{t:c2.t,d:pack(ALL.filter(r=>r.k==='wp'))});
+  }
+  ALL.forEach(r=>{if(r.m)r.m.setStyle({fillColor:CATS[r.c].c})});
+  renderFilters();applyFilter();
+  if(needC.length||needW.length){status(`${ALL.length.toLocaleString('en')} buildings, sorted into categories`);setTimeout(()=>status(''),3000)}
+}
+{const hw=store.get('aw-hl-w')||{};B.forEach(b=>{if(hw[b.id]!=null)b.w=hw[b.id]})}
+
+// ================= filters (same categories as the highlights) =================
+let filt=store.get('aw-filter')||'';
+const matchF=r=>!filt||(filt==='jordaan'?isJordaan(r):r.c===filt);
+function renderFilters(){
+  const cnt={'':ALL.length,jordaan:ALL.filter(isJordaan).length};for(const k in CATS)cnt[k]=ALL.filter(r=>r.c===k).length;
+  const items=[['','All',null],['jordaan','Jordaan','var(--water)'],...Object.entries(CATS).map(([k,v])=>[k,v.l,v.c])];
+  $('#filters').innerHTML=items.map(([k,l,c])=>`<button data-f="${k}" aria-pressed="${filt===k}"${c?` style="--c:${c}"`:''}>${c?'<i></i>':''}${esc(l)}<span class="num">${cnt[k].toLocaleString('en')}</span></button>`).join('');
+}
+function applyFilter(){
+  for(const r of ALL){
+    const on=matchF(r);
+    if(r.k==='hl'){const m=hlMarkers[r.id];if(on&&!map.hasLayer(m))m.addTo(map);if(!on&&map.hasLayer(m))map.removeLayer(m);continue}
+    if(!r.m)continue;const l=r.k==='rm'?rmLayer:wpLayer;
+    if(on&&!l.hasLayer(r.m))l.addLayer(r.m);else if(!on&&l.hasLayer(r.m))l.removeLayer(r.m);
+  }
+  if($('#browse').classList.contains('open'))renderRows();
+  scheduleUpdate();
+}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;store.set('aw-filter',filt);$('#filters').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));applyFilter();
+  const n=ALL.filter(matchF).length;toast(filt?`Showing ${n.toLocaleString('en')} ${filt==='jordaan'?'buildings in the Jordaan':CATS[filt].l.toLowerCase()+' buildings'}`:'Showing all buildings')});
+
 // ================= loading every monument inside the A10 =================
 const BOX='bd:serviceParam wikibase:cornerSouthWest "Point(4.830 52.330)"^^geo:wktLiteral . bd:serviceParam wikibase:cornerNorthEast "Point(4.970 52.406)"^^geo:wktLiteral .';
 const Q_RM=`SELECT ?item ?l ?c ?img ?rm ?en ?nl WHERE { SERVICE wikibase:box { ?item wdt:P625 ?c . ${BOX} } ?item wdt:P359 ?rm . OPTIONAL { ?item rdfs:label ?l . FILTER(LANG(?l)="nl") } OPTIONAL { ?item wdt:P18 ?img } OPTIONAL { ?en schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> } OPTIONAL { ?nl schema:about ?item ; schema:isPartOf <https://nl.wikipedia.org/> } }`;
 const boxOf=(w,s,e,n)=>`bd:serviceParam wikibase:cornerSouthWest "Point(${w} ${s})"^^geo:wktLiteral . bd:serviceParam wikibase:cornerNorthEast "Point(${e} ${n})"^^geo:wktLiteral .`;
-const Q_WP=bx=>`SELECT ?item ?l ?c ?img ?en ?nl WHERE { SERVICE wikibase:box { ?item wdt:P625 ?c . ${bx} } ?nl schema:about ?item ; schema:isPartOf <https://nl.wikipedia.org/> . ?item wdt:P31 ?t . VALUES ?t { wd:Q41176 wd:Q3947 wd:Q16970 wd:Q33506 wd:Q24354 wd:Q1021645 wd:Q11303 wd:Q11755880 wd:Q27686 wd:Q1244442 wd:Q181623 wd:Q38720 wd:Q12518 wd:Q1060829 wd:Q16917 wd:Q55488 wd:Q41253 wd:Q32815 wd:Q34627 wd:Q16560 wd:Q7075 wd:Q13402009 wd:Q811979 wd:Q44539 wd:Q57821 } MINUS { ?item wdt:P359 [] } MINUS { ?item wdt:P576 [] } OPTIONAL { ?item rdfs:label ?l . FILTER(LANG(?l)="nl") } OPTIONAL { ?item wdt:P18 ?img } OPTIONAL { ?en schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> } }`;
+const Q_WP=bx=>`SELECT ?item ?l ?c ?img ?en ?nl ?t WHERE { SERVICE wikibase:box { ?item wdt:P625 ?c . ${bx} } ?nl schema:about ?item ; schema:isPartOf <https://nl.wikipedia.org/> . ?item wdt:P31 ?t . VALUES ?t { wd:Q41176 wd:Q3947 wd:Q16970 wd:Q33506 wd:Q24354 wd:Q1021645 wd:Q11303 wd:Q11755880 wd:Q27686 wd:Q1244442 wd:Q181623 wd:Q38720 wd:Q12518 wd:Q1060829 wd:Q16917 wd:Q55488 wd:Q41253 wd:Q32815 wd:Q34627 wd:Q16560 wd:Q7075 wd:Q13402009 wd:Q811979 wd:Q44539 wd:Q57821 } MINUS { ?item wdt:P359 [] } MINUS { ?item wdt:P576 [] } OPTIONAL { ?item rdfs:label ?l . FILTER(LANG(?l)="nl") } OPTIONAL { ?item wdt:P18 ?img } OPTIONAL { ?en schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> } }`;
 const wikiTitle=u=>u?decodeURIComponent(u.split('/wiki/')[1]||'').replace(/_/g,' '):'';
 async function sparql(q,label){
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),75000);
@@ -806,15 +893,15 @@ function parseRows(j,k){
     const m=/Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value);if(!m)continue;
     const p=[+(+m[2]).toFixed(6),+(+m[1]).toFixed(6)];if(!inA10(p))continue;
     let r=out.get(id);
-    if(!r){r={id,k,n:b.l?b.l.value:'',p,img:'',en:'',nl:'',rm:b.rm?b.rm.value:''};out.set(id,r)}
+    if(!r){r={id,k,n:b.l?b.l.value:'',p,img:'',en:'',nl:'',rm:b.rm?b.rm.value:''};if(k==='wp'){const t=b.t?b.t.value.split('/').pop():'';r.c=TYPECAT[t]||'design'}out.set(id,r)}
     if(!r.img&&b.img)r.img=decodeURIComponent(b.img.value.split('/').pop());
     if(!r.en&&b.en)r.en=wikiTitle(b.en.value);
     if(!r.nl&&b.nl)r.nl=wikiTitle(b.nl.value);
   }
   return [...out.values()].map(r=>{if(!r.n)r.n=r.rm?'Rijksmonument '+r.rm:id;return r});
 }
-const pack=a=>a.map(r=>[r.id,r.p[0],r.p[1],r.n,r.img,r.en,r.nl,r.rm]);
-const unpack=(a,k)=>a.map(x=>({id:x[0],k,p:[x[1],x[2]],n:x[3],img:x[4],en:x[5],nl:x[6],rm:x[7]}));
+const pack=a=>a.map(r=>[r.id,r.p[0],r.p[1],r.n,r.img,r.en,r.nl,r.rm,r.c||'',r.u||'',r.w==null?null:r.w]);
+const unpack=(a,k)=>a.map(x=>({id:x[0],k,p:[x[1],x[2]],n:x[3],img:x[4],en:x[5],nl:x[6],rm:x[7],c:x[8]||'',u:x[9]||'',w:x[10]==null?null:x[10]}));
 function addSet(list,layer){
   let n=0;
   for(const r of list){
@@ -824,15 +911,15 @@ function addSet(list,layer){
   }
   return n;
 }
-const CK='aw-rm-v2',CK2='aw-wp-v2',MAXAGE=1000*60*60*24*21;
-function earlyOpen(){updateLayerVis();const h=location.hash.slice(1);if(h&&BYID.has(h)&&!openId)openPage(h,true)}
+const CK='aw-rm-v3',CK2='aw-wp-v3',MAXAGE=1000*60*60*24*21;
+function earlyOpen(){updateLayerVis();renderFilters();runClassify();const h=location.hash.slice(1);if(h&&BYID.has(h)&&!openId)openPage(h,true)}
 async function loadAll(){
   let c=store.get(CK);
   if(c&&Date.now()-c.t<MAXAGE){addSet(unpack(c.d,'rm'),rmLayer);earlyOpen()}
   else{
     status('Loading national monuments…',true);
     try{const j=await sparql(Q_RM,'Loading national monuments');const list=parseRows(j,'rm');addSet(list,rmLayer);store.set(CK,{t:Date.now(),d:pack(list)});earlyOpen()}
-    catch(e){status('');await fallbackWiki();return done()}
+    catch(e){status('');await fallbackWiki();done();await runClassify();return}
   }
   let c2=store.get(CK2);
   if(c2&&Date.now()-c2.t<MAXAGE)addSet(unpack(c2.d,'wp'),wpLayer);
@@ -851,11 +938,12 @@ async function loadAll(){
     if(!failed)store.set(CK2,{t:Date.now(),d:pack(all)});
   }
   done();
+  await runClassify();
   function done(){
     const nr=ALL.filter(r=>r.k==='rm').length,nw=ALL.filter(r=>r.k==='wp').length;
     $('#cntRm').textContent=nr.toLocaleString('en');$('#cntWp').textContent=nw.toLocaleString('en');
     $('#browseSub').textContent=`${ALL.length.toLocaleString('en')} buildings inside the A10 ring`;
-    status(`${ALL.length.toLocaleString('en')} buildings inside the A10`);setTimeout(()=>status(''),3500);
+    status(`${ALL.length.toLocaleString('en')} buildings inside the A10`);setTimeout(()=>{if(!$('#status').classList.contains('busy'))status('')},3500);
     updateLayerVis();scheduleUpdate();
     const h=location.hash.slice(1);if(h&&BYID.has(h)&&!openId)openPage(h,true);
   }
@@ -898,14 +986,18 @@ async function flushNames(){const batch=[...nameQ].slice(0,80);batch.forEach(n=>
 function refreshNames(){
   document.querySelectorAll('[data-id] .rt b').forEach(b=>{const r=BYID.get(b.closest('[data-id]').dataset.id);if(r)b.textContent=dn(r)});
   const a=$('#ahead');if(a.dataset.id){const r=BYID.get(a.dataset.id);if(r)$('#aheadN').textContent=dn(r)}
+  if(hovered&&hovered.m&&hovered.m.isTooltipOpen())hovered.m.setTooltipContent(tipHTML(hovered));
 }
+let hovered=null;
+const subLabel=r=>{if(r.k==='hl')return CATS[r.c].l;const u=r.u&&fnMap(r.u);const c=r.c&&CATS[r.c]?CATS[r.c].l:'';return [u,c].filter(Boolean).join(' · ')||(r.k==='rm'?'National monument':'Notable building')};
+const tipHTML=r=>`<b>${esc(dn(r))}</b><small>${esc(subLabel(r))}</small>`;
 const kindLabel=r=>r.k==='hl'?CATS[r.c].l:r.k==='rm'?'National monument':'Notable building';
 function thumb(r){
   if(r.img)return `<span class="th" style="background-image:url('${esc(fileUrl(r.img,120))}')"></span>`;
-  const col=r.k==='hl'?CATS[r.c].c:'currentColor';
-  return `<span class="th"><svg viewBox="0 0 20 24"><path d="M2 23V11h2.5V8H7V5h2V2h2v3h2v3h2.5v3H18v12z" fill="${col}" opacity="${r.k==='hl'?1:.35}"/></svg></span>`;
+  const col=r.c&&CATS[r.c]?CATS[r.c].c:'currentColor';
+  return `<span class="th"><svg viewBox="0 0 20 24"><path d="M2 23V11h2.5V8H7V5h2V2h2v3h2v3h2.5v3H18v12z" fill="${col}" opacity="${r.k==='hl'?1:.55}"/></svg></span>`;
 }
-function rowHTML(r,d,tag){wantNames([r]);return `<${tag||'li'}><button class="rowbtn" data-id="${esc(r.id)}">${thumb(r)}<span class="rt"><b>${esc(dn(r))}</b><small>${esc(r.k==='hl'?r.a:kindLabel(r))}</small></span>${d!=null?`<span class="rd num">${fmt(d)}</span>`:''}</button></${tag||'li'}>`}
+function rowHTML(r,d,tag){wantNames([r]);return `<${tag||'li'}><button class="rowbtn" data-id="${esc(r.id)}">${thumb(r)}<span class="rt"><b>${esc(dn(r))}</b><small>${esc(r.k==='hl'?r.a:subLabel(r))}</small></span>${d!=null?`<span class="rd num">${fmt(d)}</span>`:''}</button></${tag||'li'}>`}
 function renderResults(){
   const q=$('#q').value;$('#qx').classList.toggle('show',!!q);
   if(norm(q).trim().length<2){$('#results').classList.remove('show');return}
@@ -963,7 +1055,7 @@ function updateAhead(){
   const r=pick.r;
   $('#aheadK').textContent=best?(pick.d<25?'You are right here':'In front of you'):(heading==null?'Nearest building':'Nearest – turn to face it');
   $('#aheadN').textContent=dn(r);wantNames([r]);
-  $('#aheadD').textContent=fmt(pick.d)+' · '+kindLabel(r)+(best?'':' · '+relWord(r.p));
+  $('#aheadD').textContent=fmt(pick.d)+' · '+subLabel(r)+(best?'':' · '+relWord(r.p));
   box.dataset.id=r.id;box.classList.add('show');
   setHot(best?r.id:null);
 }
@@ -1074,7 +1166,7 @@ function updateRel(){
 const factsHTML=list=>{const f=list.filter(x=>x[1]);if(!f.length)return '';return `<div class="facts">${f.map((x,i)=>`<div class="${i===f.length-1&&f.length%2?'w':''}"><small>${esc(x[0])}</small><span>${esc(x[1])}</span></div>`).join('')}</div>`};
 const sect=(h,body)=>body?`<h3>${esc(h)}</h3>${body}`:'';
 const bul=a=>a&&a.length?`<ul class="bul">${a.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
-function headHTML(r,kind,addr,lede,meaning){
+function headHTML(r,kind,addr,lede,meaning){if(r.k!=='hl'&&r.c&&CATS[r.c])kind=CATS[r.c].l+' · '+kind;
   return `<div class="head"><div class="kind"><i></i>${esc(kind)}${r.j?' · Jordaan':''}</div>${descName(r)&&TR.has(r.n)?`<h2>${esc(dn(r))}</h2><div class="mean" lang="nl">Dutch name: ${esc(r.n)}</div>`:`<h2>${esc(r.n)}</h2>${meaning?`<div class="mean">${esc(meaning)}</div>`:''}`}<div class="addr">${esc(addr||'')}</div><div class="rel" id="rel"></div>${lede?`<p class="lede">${esc(lede)}</p>`:''}</div>`;
 }
 function nearHTML(r){
@@ -1104,7 +1196,7 @@ function hlHTML(b){
   return `<figure class="ph" id="ph"><div class="phload">Loading photo…</div></figure>
   ${headHTML(b,cat.l,b.a)}
   <div class="body">
-    ${factsHTML([['Built',b.y],['Architect',b.by!=='—'?b.by:''],['Style',b.st],['Originally',b.then],['Today',b.now]])}
+    ${factsHTML([['Built',b.y],['Architect',b.by!=='—'?b.by:''],['Style',b.st],['Originally',b.then],['Today',b.now],['Neighbourhood',wijkName(b)]])}
     ${facSection(b.fa,b.fa?null:yearOf(b.y),'',b.faNote)}
     ${bf?sect('Built for',`<p>${esc(bf.u)}</p>`)+sect('Clues to its original use',bul(bf.cl)):''}
     ${sect('The story',b.s.map(t=>`<p>${esc(t)}</p>`).join(''))}
@@ -1134,7 +1226,7 @@ function rmHTML(r,d){
   return `${ph}${headHTML(r,kindLabel(r),d.addr&&norm(d.addr).indexOf(norm(r.n))!==0?d.addr:(d.hood?'In '+d.hood:''),d.desc&&!(d.type[0]&&norm(d.desc).startsWith(norm(d.type[0])))?cap(d.desc):'',d.meaning)}
   <div class="body">
     ${t.length?`<p>${esc(t.join(' '))}</p>`:''}
-    ${factsHTML([['Built',d.yearText+(d.yearFromReg?' (from the register)':'')],['Original use',reg&&reg.fn.length?[...new Set(reg.fnEn)].join(', '):''],['Listed as monument',reg&&reg.ins?fmtDate(reg.ins):''],['Architect',d.arch.join(', ')],['Style',d.styles.join(', ')],['Type',cap(d.type.join(', '))],['Address',d.addr],['Neighbourhood',d.hood],['Heritage status',d.her.join(', '),1],['Monument number',r.rm||d.rm],['Height',d.height],['Occupant',d.occ.join(', '),1]])}
+    ${factsHTML([['Built',d.yearText+(d.yearFromReg?' (from the register)':'')],['Original use',reg&&reg.fn.length?[...new Set(reg.fnEn)].join(', '):''],['Listed as monument',reg&&reg.ins?fmtDate(reg.ins):''],['Architect',d.arch.join(', ')],['Style',d.styles.join(', ')],['Type',cap(d.type.join(', '))],['Address',d.addr],['Neighbourhood',wijkName(r)||d.hood],['Category',CATS[r.c]?CATS[r.c].l:''],['Heritage status',d.her.join(', '),1],['Monument number',r.rm||d.rm],['Height',d.height],['Occupant',d.occ.join(', '),1]])}
     ${facSection(fa,fa?null:yr,d.styles.join(', '))}
     ${gab.length>1?`<div class="era">${gab.slice(1).map(k=>{const f=ALLF.find(x=>x.k===k);return `<button data-guide="${k}">Also: ${esc(f.n)}</button>`}).join('')}</div>`:''}
     ${reg&&reg.oms?`<h3>Official description</h3><p class="oms">${esc(reg.omsEn||reg.oms)}</p><p class="oms nl" lang="nl" hidden>${esc(reg.oms)}</p><p class="src">${reg.omsEn?'Machine-translated from the official Dutch description in the national monument register.':'From the national monument register (in Dutch – the translation could not be loaded).'} <button class="lk" data-nl>Show the original Dutch</button></p>`:''}
@@ -1392,17 +1484,15 @@ $('#lbx').addEventListener('click',closeLb);
 $('#lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbi')closeLb()});
 
 // ================= browse =================
-let tab='near',filt=null;
-$('#chips').innerHTML=`<button data-c="" aria-pressed="true">All</button><button data-c="jordaan" aria-pressed="false" style="--c:var(--water)"><i></i>Jordaan</button>`+Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" aria-pressed="false" style="--c:${v.c}"><i></i>${esc(v.l)}</button>`).join('');
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.c||null;$('#chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderRows()});
-function setTab(t){tab=t;$('#tabNear').setAttribute('aria-selected',String(t==='near'));$('#tabHl').setAttribute('aria-selected',String(t==='hl'));$('#chips').hidden=t!=='hl';renderRows()}
+let tab='near';
+function setTab(t){tab=t;$('#tabNear').setAttribute('aria-selected',String(t==='near'));$('#tabHl').setAttribute('aria-selected',String(t==='hl'));renderRows()}
 $('#tabNear').addEventListener('click',()=>setTab('near'));$('#tabHl').addEventListener('click',()=>setTab('hl'));
 function renderRows(){
   const ref=me||[map.getCenter().lat,map.getCenter().lng];
   let list;
   if(tab==='near')list=nearest(ref,40,visible);
-  else list=B.filter(b=>!filt||(filt==='jordaan'?b.j:b.c===filt)).map(r=>({r,d:dist(ref,r.p)})).sort((a,b)=>a.d-b.d);
-  $('#rows').innerHTML=(tab==='near'?`<li style="border:0;padding:6px 4px;color:var(--mute);font-size:13px">${me?'Closest to you':'Closest to the middle of the map'}</li>`:'')+list.map(o=>rowHTML(o.r,o.d)).join('');
+  else list=B.filter(matchF).map(r=>({r,d:dist(ref,r.p)})).sort((a,b)=>a.d-b.d);
+  $('#rows').innerHTML=(tab==='near'?`<li style="border:0;padding:6px 4px;color:var(--mute);font-size:13px">${me?'Closest to you':'Closest to the middle of the map'}${filt?' · '+(filt==='jordaan'?'Jordaan only':CATS[filt].l+' only'):''}</li>`:'')+list.map(o=>rowHTML(o.r,o.d)).join('');
 }
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){const r=BYID.get(b.dataset.id);map.setView(r.p,Math.max(map.getZoom(),17));openPage(r.id)}});
 $('#btnBrowse').addEventListener('click',()=>{renderRows();openSheet('browse')});
@@ -1424,6 +1514,7 @@ const closeIntro=()=>{$('#intro').hidden=true;$('#scrim').hidden=true;store.set(
 $('#introOk').addEventListener('click',closeIntro);$('#scrim').addEventListener('click',closeIntro);
 
 // ================= go =================
+renderFilters();
 lblZoom();
 const h0=location.hash.slice(1);if(h0&&BYID.has(h0))openPage(h0,true);
 loadAll();
