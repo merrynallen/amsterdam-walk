@@ -825,12 +825,13 @@ function addSet(list,layer){
   return n;
 }
 const CK='aw-rm-v2',CK2='aw-wp-v2',MAXAGE=1000*60*60*24*21;
+function earlyOpen(){updateLayerVis();const h=location.hash.slice(1);if(h&&BYID.has(h)&&!openId)openPage(h,true)}
 async function loadAll(){
   let c=store.get(CK);
-  if(c&&Date.now()-c.t<MAXAGE){addSet(unpack(c.d,'rm'),rmLayer)}
+  if(c&&Date.now()-c.t<MAXAGE){addSet(unpack(c.d,'rm'),rmLayer);earlyOpen()}
   else{
     status('Loading national monuments…',true);
-    try{const j=await sparql(Q_RM,'Loading national monuments');const list=parseRows(j,'rm');addSet(list,rmLayer);store.set(CK,{t:Date.now(),d:pack(list)})}
+    try{const j=await sparql(Q_RM,'Loading national monuments');const list=parseRows(j,'rm');addSet(list,rmLayer);store.set(CK,{t:Date.now(),d:pack(list)});earlyOpen()}
     catch(e){status('');await fallbackWiki();return done()}
   }
   let c2=store.get(CK2);
@@ -1175,6 +1176,8 @@ async function myMemory(text,src){
   const res=[];for(const c of out){const j=await getJ(`https://api.mymemory.translated.net/get?langpair=${src==='auto'?'nl':src}|en&q=`+encodeURIComponent(c));if(j.quotaFinished||!j.responseData)throw new Error('quota');res.push(j.responseData.translatedText)}
   return res.join(' ');
 }
+const GLOSS=[[/\bpuntgevels\b/gi,'pointed gables'],[/\bpuntgevel\b/gi,'pointed gable'],[/\btuitgevels\b/gi,'spout gables'],[/\btuitgevel\b/gi,'spout gable'],[/\bhalsgevels\b/gi,'neck gables'],[/\bhalsgevel\b/gi,'neck gable'],[/\bgevelhals\b/gi,'neck of the gable'],[/\bklokgevels\b/gi,'bell gables'],[/\bklokgevel\b/gi,'bell gable'],[/\btrapgevels\b/gi,'step gables'],[/\btrapgevel\b/gi,'step gable'],[/\blijstgevels?\b/gi,'cornice façade'],[/\bverhoogde (rechte )?lijst\b/gi,'raised cornice'],[/\brechte lijst\b/gi,'straight cornice'],[/\bkroonlijst(en)?\b/gi,'cornice'],[/\bomlopende lijst\b/gi,'surrounding cornice'],[/\bgevelstenen\b/gi,'gable stones'],[/\bgevelsteen\b/gi,'gable stone'],[/\bhijsbalk(en)?\b/gi,'hoist beam'],[/\broedenverdeling\b/gi,'glazing bars'],[/\bgekuifde\b/gi,'crested'],[/\bvleugelstukken\b/gi,'side scrolls'],[/\bdeuromlijsting(en)?\b/gi,'door surround'],[/\bwinkelpui\b/gi,'shopfront']];
+const gloss=s=>GLOSS.reduce((t,[re,en])=>t.replace(re,en),s);
 async function tr(items,src='nl'){
   const need=[...new Set(items.filter(t=>t&&t.trim()&&!TR.has(t)))];
   if(!need.length)return;
@@ -1185,8 +1188,8 @@ async function tr(items,src='nl'){
   for(let i=0;i<lines.length;){
     let j=i,len=0;while(j<lines.length&&(j===i||len+lines[j].length<3800)){len+=lines[j].length+1;j++}
     const chunk=lines.slice(i,j);
-    try{const parts=(await gtx(chunk.join('\n'),src)).split('\n');if(parts.length!==chunk.length)throw new Error('lines');parts.forEach((x,k)=>out[i+k]=x.trim())}
-    catch(e){for(let k=i;k<j;k++){try{out[k]=await myMemory(lines[k],src)}catch(e2){}}}
+    try{const parts=(await gtx(chunk.map(gloss).join('\n'),src)).split('\n');if(parts.length!==chunk.length)throw new Error('lines');parts.forEach((x,k)=>out[i+k]=x.trim())}
+    catch(e){for(let k=i;k<j;k++){try{out[k]=await myMemory(gloss(lines[k]),src)}catch(e2){}}}
     i=j;
   }
   need.forEach((t,n)=>{const ix=map[n];if(ix.every(x=>x<0||x.every(y=>out[y]!=null)))TR.set(t,ix.map(x=>x<0?'':x.map(y=>out[y]).join(' ')).join('\n'))});
@@ -1264,7 +1267,7 @@ async function details(r){
   if(!d.reg&&d.rm&&!r.rm)d.reg=await register(d.rm).catch(()=>null);
   if(d.reg){d.gables=gablesIn(d.reg.oms);if(!d.year){const y=yearIn(d.reg.oms);if(y){d.year=y;d.yearText='c. '+y;d.yearFromReg=1}}}
   // translate Dutch labels, the description and the register text into English
-  const nameNl=!enName&&r.n&&!/\d/.test(r.n)?r.n:'';
+  const nameNl=r.n&&!/\d/.test(r.n)?r.n:'';
   const todo=[];['type','styles','her','occ','events'].forEach(k=>d[k].forEach(x=>x.nl&&todo.push(x.v)));
   if(descNl)todo.push(d.desc);if(nameNl)todo.push(nameNl);
   if(d.reg){d.reg.fn.forEach(f=>{if(!fnMap(f))todo.push(cleanFn(f))});if(d.reg.oms)todo.push(d.reg.oms)}
