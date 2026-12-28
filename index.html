@@ -780,7 +780,8 @@ $('#lyA10').addEventListener('change',e=>e.target.checked?ring.addTo(map):map.re
 // ================= loading every monument inside the A10 =================
 const BOX='bd:serviceParam wikibase:cornerSouthWest "Point(4.830 52.330)"^^geo:wktLiteral . bd:serviceParam wikibase:cornerNorthEast "Point(4.970 52.406)"^^geo:wktLiteral .';
 const Q_RM=`SELECT ?item ?l ?c ?img ?rm ?en ?nl WHERE { SERVICE wikibase:box { ?item wdt:P625 ?c . ${BOX} } ?item wdt:P359 ?rm . OPTIONAL { ?item rdfs:label ?l . FILTER(LANG(?l)="nl") } OPTIONAL { ?item wdt:P18 ?img } OPTIONAL { ?en schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> } OPTIONAL { ?nl schema:about ?item ; schema:isPartOf <https://nl.wikipedia.org/> } }`;
-const Q_WP=`SELECT ?item ?l ?c ?img ?en ?nl WHERE { SERVICE wikibase:box { ?item wdt:P625 ?c . ${BOX} } ?nl schema:about ?item ; schema:isPartOf <https://nl.wikipedia.org/> . ?item wdt:P31 ?t . VALUES ?t { wd:Q41176 wd:Q3947 wd:Q16970 wd:Q33506 wd:Q24354 wd:Q1021645 wd:Q11303 wd:Q11755880 wd:Q27686 wd:Q1244442 wd:Q181623 wd:Q38720 wd:Q12518 wd:Q1060829 wd:Q16917 wd:Q55488 wd:Q41253 wd:Q32815 wd:Q34627 wd:Q16560 wd:Q7075 wd:Q13402009 wd:Q811979 wd:Q44539 wd:Q57821 } MINUS { ?item wdt:P359 [] } MINUS { ?item wdt:P576 [] } OPTIONAL { ?item rdfs:label ?l . FILTER(LANG(?l)="nl") } OPTIONAL { ?item wdt:P18 ?img } OPTIONAL { ?en schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> } }`;
+const boxOf=(w,s,e,n)=>`bd:serviceParam wikibase:cornerSouthWest "Point(${w} ${s})"^^geo:wktLiteral . bd:serviceParam wikibase:cornerNorthEast "Point(${e} ${n})"^^geo:wktLiteral .`;
+const Q_WP=bx=>`SELECT ?item ?l ?c ?img ?en ?nl WHERE { SERVICE wikibase:box { ?item wdt:P625 ?c . ${bx} } ?nl schema:about ?item ; schema:isPartOf <https://nl.wikipedia.org/> . ?item wdt:P31 ?t . VALUES ?t { wd:Q41176 wd:Q3947 wd:Q16970 wd:Q33506 wd:Q24354 wd:Q1021645 wd:Q11303 wd:Q11755880 wd:Q27686 wd:Q1244442 wd:Q181623 wd:Q38720 wd:Q12518 wd:Q1060829 wd:Q16917 wd:Q55488 wd:Q41253 wd:Q32815 wd:Q34627 wd:Q16560 wd:Q7075 wd:Q13402009 wd:Q811979 wd:Q44539 wd:Q57821 } MINUS { ?item wdt:P359 [] } MINUS { ?item wdt:P576 [] } OPTIONAL { ?item rdfs:label ?l . FILTER(LANG(?l)="nl") } OPTIONAL { ?item wdt:P18 ?img } OPTIONAL { ?en schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> } }`;
 const wikiTitle=u=>u?decodeURIComponent(u.split('/wiki/')[1]||'').replace(/_/g,' '):'';
 async function sparql(q,label){
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),75000);
@@ -832,10 +833,18 @@ async function loadAll(){
   let c2=store.get(CK2);
   if(c2&&Date.now()-c2.t<MAXAGE)addSet(unpack(c2.d,'wp'),wpLayer);
   else{
-    for(let attempt=0;attempt<2;attempt++){
-      try{status('Loading other notable buildings (can take a minute)…',true);const j=await sparql(Q_WP,'Loading other notable buildings');const list=parseRows(j,'wp');addSet(list,wpLayer);store.set(CK2,{t:Date.now(),d:pack(list)});break}
-      catch(e){if(attempt===0){status('Wikidata is busy – trying again shortly…',true);await new Promise(r=>setTimeout(r,20000))}}
+    // four smaller areas instead of one big request: each finishes well within Wikidata's time limit
+    const parts=[[4.830,52.330,4.900,52.368],[4.900,52.330,4.970,52.368],[4.830,52.368,4.900,52.406],[4.900,52.368,4.970,52.406]];
+    const all=[];let failed=0;
+    for(let i=0;i<parts.length;i++){
+      let ok=false;
+      for(let attempt=0;attempt<2&&!ok;attempt++){
+        try{status(`Loading other notable buildings (${i+1} of 4)…`,true);const j=await sparql(Q_WP(boxOf(...parts[i])),`Loading other notable buildings (${i+1} of 4)`);const list=parseRows(j,'wp');all.push(...list);addSet(list,wpLayer);ok=true}
+        catch(e){if(attempt===0)await new Promise(r=>setTimeout(r,8000))}
+      }
+      if(!ok)failed++;
     }
+    if(!failed)store.set(CK2,{t:Date.now(),d:pack(all)});
   }
   done();
   function done(){
