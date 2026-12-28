@@ -880,7 +880,7 @@ function search(q){
   const words=t.split(/\s+/);
   const res=[];
   for(const r of ALL){
-    const hay=r._h||(r._h=norm([r.n,r.a,r.by,r.st,r.en,r.nl].filter(Boolean).join(' ')));
+    if(!r._h||(r._ht!==TR.has(r.n))){r._ht=TR.has(r.n);r._h=norm([r.n,r._ht?T(r.n):'',r.a,r.by,r.st,r.en,r.nl].filter(Boolean).join(' '))}const hay=r._h;
     if(words.every(w=>hay.includes(w))){
       let s=r.k==='hl'?0:r.k==='wp'?1:2;if(norm(r.n).startsWith(t))s-=.5;res.push({r,s})}
     if(res.length>600)break;
@@ -889,13 +889,22 @@ function search(q){
   res.forEach(o=>o.d=dist(ref,o.r.p));
   return res.sort((a,b)=>a.s-b.s||a.d-b.d).slice(0,30);
 }
+const descName=r=>r.k!=='hl'&&r.n&&!/\d/.test(r.n)&&r.n.trim().split(/\s+/).length>=3;
+const dn=r=>descName(r)&&TR.has(r.n)?cap(T(r.n)):r.n;
+let nameQ=new Set(),nameT=0;
+function wantNames(list){for(const r of list)if(descName(r)&&!TR.has(r.n))nameQ.add(r.n);if(nameQ.size&&!nameT)nameT=setTimeout(flushNames,120)}
+async function flushNames(){const batch=[...nameQ].slice(0,80);batch.forEach(n=>nameQ.delete(n));try{await tr(batch)}catch(e){}nameT=0;refreshNames();if(nameQ.size)nameT=setTimeout(flushNames,300)}
+function refreshNames(){
+  document.querySelectorAll('[data-id] .rt b').forEach(b=>{const r=BYID.get(b.closest('[data-id]').dataset.id);if(r)b.textContent=dn(r)});
+  const a=$('#ahead');if(a.dataset.id){const r=BYID.get(a.dataset.id);if(r)$('#aheadN').textContent=dn(r)}
+}
 const kindLabel=r=>r.k==='hl'?CATS[r.c].l:r.k==='rm'?'National monument':'Notable building';
 function thumb(r){
   if(r.img)return `<span class="th" style="background-image:url('${esc(fileUrl(r.img,120))}')"></span>`;
   const col=r.k==='hl'?CATS[r.c].c:'currentColor';
   return `<span class="th"><svg viewBox="0 0 20 24"><path d="M2 23V11h2.5V8H7V5h2V2h2v3h2v3h2.5v3H18v12z" fill="${col}" opacity="${r.k==='hl'?1:.35}"/></svg></span>`;
 }
-function rowHTML(r,d,tag){return `<${tag||'li'}><button class="rowbtn" data-id="${esc(r.id)}">${thumb(r)}<span class="rt"><b>${esc(r.n)}</b><small>${esc(r.k==='hl'?r.a:kindLabel(r))}</small></span>${d!=null?`<span class="rd num">${fmt(d)}</span>`:''}</button></${tag||'li'}>`}
+function rowHTML(r,d,tag){wantNames([r]);return `<${tag||'li'}><button class="rowbtn" data-id="${esc(r.id)}">${thumb(r)}<span class="rt"><b>${esc(dn(r))}</b><small>${esc(r.k==='hl'?r.a:kindLabel(r))}</small></span>${d!=null?`<span class="rd num">${fmt(d)}</span>`:''}</button></${tag||'li'}>`}
 function renderResults(){
   const q=$('#q').value;$('#qx').classList.toggle('show',!!q);
   if(norm(q).trim().length<2){$('#results').classList.remove('show');return}
@@ -952,7 +961,7 @@ function updateAhead(){
   if(!pick||pick.d>3000){box.classList.remove('show');setHot(null);return}
   const r=pick.r;
   $('#aheadK').textContent=best?(pick.d<25?'You are right here':'In front of you'):(heading==null?'Nearest building':'Nearest – turn to face it');
-  $('#aheadN').textContent=r.n;
+  $('#aheadN').textContent=dn(r);wantNames([r]);
   $('#aheadD').textContent=fmt(pick.d)+' · '+kindLabel(r)+(best?'':' · '+relWord(r.p));
   box.dataset.id=r.id;box.classList.add('show');
   setHot(best?r.id:null);
@@ -1065,7 +1074,7 @@ const factsHTML=list=>{const f=list.filter(x=>x[1]);if(!f.length)return '';retur
 const sect=(h,body)=>body?`<h3>${esc(h)}</h3>${body}`:'';
 const bul=a=>a&&a.length?`<ul class="bul">${a.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
 function headHTML(r,kind,addr,lede,meaning){
-  return `<div class="head"><div class="kind"><i></i>${esc(kind)}${r.j?' · Jordaan':''}</div><h2>${esc(r.n)}</h2>${meaning?`<div class="mean">In English: ${esc(meaning)}</div>`:''}<div class="addr">${esc(addr||'')}</div><div class="rel" id="rel"></div>${lede?`<p class="lede">${esc(lede)}</p>`:''}</div>`;
+  return `<div class="head"><div class="kind"><i></i>${esc(kind)}${r.j?' · Jordaan':''}</div>${descName(r)&&TR.has(r.n)?`<h2>${esc(dn(r))}</h2><div class="mean" lang="nl">Dutch name: ${esc(r.n)}</div>`:`<h2>${esc(r.n)}</h2>${meaning?`<div class="mean">${esc(meaning)}</div>`:''}`}<div class="addr">${esc(addr||'')}</div><div class="rel" id="rel"></div>${lede?`<p class="lede">${esc(lede)}</p>`:''}</div>`;
 }
 function nearHTML(r){
   const list=nearest(r.p,7,x=>x.id!==r.id&&visible(x));
@@ -1150,7 +1159,11 @@ function styleToFac(styles){
 
 
 // ---- English translation of Dutch texts (Google's free endpoint, MyMemory as backup); results are saved on the device ----
-const TR=new Map(Object.entries(store.get('aw-tr')||{}));
+const TR=new Map([...Object.entries(store.get('aw-tr')||{}),...Object.entries(store.get('aw-trn')||{})]);
+// short texts (names, labels) and long texts are saved separately so the device's storage isn't overfilled
+function saveTR(){const s={},l={};for(const [k,v] of TR)(k.length<120?s:l)[k]=v;
+  const sk=Object.keys(s),lk=Object.keys(l);sk.slice(0,Math.max(0,sk.length-5000)).forEach(k=>delete s[k]);lk.slice(0,Math.max(0,lk.length-200)).forEach(k=>delete l[k]);
+  store.set('aw-trn',s);store.set('aw-tr',l)}
 const T=t=>t?(TR.get(t)||t):t;
 async function gtx(text,src){
   const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${src}&tl=en&dt=t`,{method:'POST',body:new URLSearchParams({q:text})});
@@ -1165,7 +1178,9 @@ async function myMemory(text,src){
 async function tr(items,src='nl'){
   const need=[...new Set(items.filter(t=>t&&t.trim()&&!TR.has(t)))];
   if(!need.length)return;
-  const lines=[],map=need.map(t=>t.split('\n').map(l=>{if(!l.trim())return -1;lines.push(l);return lines.length-1}));
+  // Google drops text from very long sentences, so long lines are cut at ; : and , into short pieces
+  const pieces=l=>{if(l.length<=220)return [l];const out=[];let cur='';for(const p of l.split(/(?<=[;:,])\s+/)){if(cur&&(cur+' '+p).length>220){out.push(cur);cur=p}else cur=cur?cur+' '+p:p}if(cur)out.push(cur);return out};
+  const lines=[],map=need.map(t=>t.split('\n').map(l=>{if(!l.trim())return -1;return pieces(l).map(pc=>{lines.push(pc);return lines.length-1})}));
   const out=new Array(lines.length).fill(null);
   for(let i=0;i<lines.length;){
     let j=i,len=0;while(j<lines.length&&(j===i||len+lines[j].length<3800)){len+=lines[j].length+1;j++}
@@ -1174,9 +1189,8 @@ async function tr(items,src='nl'){
     catch(e){for(let k=i;k<j;k++){try{out[k]=await myMemory(lines[k],src)}catch(e2){}}}
     i=j;
   }
-  need.forEach((t,n)=>{const ix=map[n];if(ix.every(x=>x<0||out[x]!=null))TR.set(t,ix.map(x=>x<0?'':out[x]).join('\n'))});
-  if(TR.size>700)[...TR.keys()].slice(0,TR.size-700).forEach(k=>TR.delete(k));
-  store.set('aw-tr',Object.fromEntries(TR));
+  need.forEach((t,n)=>{const ix=map[n];if(ix.every(x=>x<0||x.every(y=>out[y]!=null)))TR.set(t,ix.map(x=>x<0?'':x.map(y=>out[y]).join(' ')).join('\n'))});
+  saveTR();
 }
 const viaTranslate=(url,lang)=>{try{const u=new URL(url);return `https://${u.hostname.replace(/-/g,'--').replace(/\./g,'-')}.translate.goog${u.pathname}?_x_tr_sl=${lang||'nl'}&_x_tr_tl=en&_x_tr_hl=en`}catch(e){return url}};
 
@@ -1260,7 +1274,7 @@ async function details(r){
   d.type=d.type.map(t=>t.toLowerCase());
   d.her=d.her.map(x=>/rijksmonument/i.test(x)?'National monument':/gemeentelijk/i.test(x)?'Municipal monument':x);
   if(descNl)d.desc=TR.has(d.desc)?T(d.desc):'';
-  const mean=enName||(nameNl&&TR.has(nameNl)?T(nameNl):'');d.meaning=mean&&norm(mean)!==norm(r.n)?mean:'';
+  const tn=nameNl&&TR.has(nameNl)?T(nameNl):'';d.meaning=tn&&norm(tn)!==norm(r.n)?'In English: '+cap(tn):(enName&&norm(enName)!==norm(r.n)?'Also known as '+enName:'');
   if(d.reg){d.reg.fnEn=d.reg.fn.map(fnEn);d.reg.omsEn=d.reg.oms&&TR.has(d.reg.oms)?T(d.reg.oms):''}
   detCache.set(r.id,d);return d;
 }
