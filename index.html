@@ -837,7 +837,7 @@ async function classify(){
   if(needW.length){try{status('Finding neighbourhoods…',true);await loadWijken();needW.forEach(r=>r.w=wijkOf(r.p))}catch(e){}}
   if(needC.length)await registerUses(needC);
   ALL.forEach(r=>{if(!r.c)r.c='design'});
-  store.set('aw-hl-w',Object.fromEntries(B.map(b=>[b.id,b.w])));
+  store.set('aw-hl-w2',Object.fromEntries(B.filter(b=>b.w!=null).map(b=>[b.id,[b.w,b.p[0],b.p[1]]])));
   if(needW.length||needC.length){
     store.set(CK,{t:(store.get(CK)||{}).t||Date.now(),d:pack(ALL.filter(r=>r.k==='rm'))});
     const c2=store.get(CK2);if(c2)store.set(CK2,{t:c2.t,d:pack(ALL.filter(r=>r.k==='wp'))});
@@ -846,7 +846,7 @@ async function classify(){
   renderFilters();applyFilter();
   if(needC.length||needW.length){status(`${ALL.length.toLocaleString('en')} buildings, sorted into categories`);setTimeout(()=>status(''),3000)}
 }
-{const hw=store.get('aw-hl-w')||{};B.forEach(b=>{if(hw[b.id]!=null)b.w=hw[b.id]})}
+{const hw=store.get('aw-hl-w2')||{};B.forEach(b=>{if(!b._wp)b._wp=b.p});B.forEach(b=>{const x=hw[b.id];if(Array.isArray(x)){b.w=x[0];b._wp=[x[1],x[2]]}})}
 
 // ================= filters (same categories as the highlights) =================
 let filt=store.get('aw-filter')||'';
@@ -909,7 +909,7 @@ const exactName=(a,b)=>{a=norm(a).replace(/[^a-z0-9]/g,'');b=norm(b).replace(/[^
 function moveHl(b,p){
   const k0=gk(b.p[0],b.p[1]),a=GRID.get(k0);if(a){const i=a.indexOf(b);if(i>=0)a.splice(i,1)}
   b.p=p;const k1=gk(p[0],p[1]);let a2=GRID.get(k1);if(!a2)GRID.set(k1,a2=[]);a2.push(b);
-  if(hlMarkers[b.id])hlMarkers[b.id].setLatLng(p);b.w=null;
+  if(hlMarkers[b.id])hlMarkers[b.id].setLatLng(p);if(!(b._wp&&b._wp[0]===p[0]&&b._wp[1]===p[1]))b.w=null;
 }
 function addSet(list,layer){
   let n=0;
